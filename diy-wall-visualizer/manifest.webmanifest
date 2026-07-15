@@ -1,0 +1,13 @@
+{
+  "name": "Wall Visualizer",
+  "short_name": "WallViz",
+  "description": "Snap a photo of your wall, describe the DIY project, and preview the result with AI.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7f3ec",
+  "theme_color": "#bf5f3b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
