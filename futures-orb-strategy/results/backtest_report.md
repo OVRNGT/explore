@@ -3,6 +3,7 @@
 - Data: `spy_30m.csv` (2026-01-30 → 2026-07-17, 116 sessions)
 - Opening range: first 30 min (9:30–10:00 ET)
 - Exit: stop or market-on-close
+- Stop distance: 1.0× the opening-range width
 - Costs: slippage 0.025 pts/side, commission 0.006 pts/round-trip
 
 ## Results (R-multiples, 1R = risk from entry to stop)

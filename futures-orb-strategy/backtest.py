@@ -35,6 +35,7 @@ import math
 import os
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from datetime import time as dtime
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo("America/New_York")
@@ -92,8 +93,13 @@ def group_by_day(bars):
 
 
 def backtest_day(day_bars, or_minutes, slippage, commission, target_r,
-                 allow_long, allow_short):
-    """Replay one session. Returns a Trade or None (no trade / skipped day)."""
+                 allow_long, allow_short, stop_mult=1.0, last_entry=None):
+    """Replay one session. Returns a Trade or None (no trade / skipped day).
+
+    stop_mult: stop distance as a multiple of the OR width, measured from the
+    entry level (1.0 = the classic stop at the opposite side of the range).
+    last_entry: datetime.time after which no NEW trade may start.
+    """
     session_open = day_bars[0].ts
     if (session_open.hour, session_open.minute) != (9, 30):
         return None  # data gap at the open: cannot build the range, skip day
@@ -106,6 +112,7 @@ def backtest_day(day_bars, or_minutes, slippage, commission, target_r,
 
     or_high = max(b.high for b in or_bars)
     or_low = min(b.low for b in or_bars)
+    or_width = or_high - or_low
     date_str = str(session_open.date())
 
     direction = None
@@ -113,6 +120,8 @@ def backtest_day(day_bars, or_minutes, slippage, commission, target_r,
     entry_bar_i = None
 
     for i, b in enumerate(post_bars):
+        if last_entry and b.ts.time() >= last_entry:
+            return None  # past the entry cutoff with no trade started
         broke_up = b.high >= or_high
         broke_dn = b.low <= or_low
         if broke_up and not allow_long:
@@ -130,12 +139,14 @@ def backtest_day(day_bars, or_minutes, slippage, commission, target_r,
             direction = "long" if broke_up else "short"
 
         if direction == "long":
-            level, stop = or_high, or_low
+            level = or_high
+            stop = level - stop_mult * or_width
             entry = max(level, b.open) + slippage
             risk = entry - stop
             target = entry + target_r * risk if target_r else None
         else:
-            level, stop = or_low, or_high
+            level = or_low
+            stop = level + stop_mult * or_width
             entry = min(level, b.open) - slippage
             risk = stop - entry
             target = entry - target_r * risk if target_r else None
@@ -147,9 +158,14 @@ def backtest_day(day_bars, or_minutes, slippage, commission, target_r,
         entry_time = b.ts
 
         if broke_up and broke_dn:
-            exit_px = stop - slippage if direction == "long" else stop + slippage
-            return _make_trade(date_str, direction, or_high, or_low, entry_time,
-                               entry, stop, b.ts, exit_px, "stop", commission)
+            # Bar swept both sides of the range: price traversed to the far
+            # side after the assumed entry, so any stop at or inside that
+            # traversal is taken as hit.
+            adverse_hit = (b.low <= stop) if direction == "long" else (b.high >= stop)
+            if adverse_hit:
+                exit_px = stop - slippage if direction == "long" else stop + slippage
+                return _make_trade(date_str, direction, or_high, or_low, entry_time,
+                                   entry, stop, b.ts, exit_px, "stop", commission)
 
         # Entry bar: only a close beyond stop/target counts (sequence unknown).
         if direction == "long":
@@ -332,6 +348,8 @@ def write_report(path, args, stats, trades, es_example):
         f"({trades[0].date} → {trades[-1].date}, {stats['days']} sessions)",
         f"- Opening range: first {args.or_minutes} min (9:30–{(datetime(2000,1,1,9,30)+timedelta(minutes=args.or_minutes)).strftime('%H:%M')} ET)",
         f"- Exit: {'take-profit at ' + str(args.target_r) + 'R, else ' if args.target_r else ''}stop or market-on-close",
+        f"- Stop distance: {args.stop_mult}× the opening-range width"
+        + ("" if args.stop_mult == 1.0 else " (1.0 = classic opposite-side stop)"),
         f"- Costs: slippage {args.slippage} pts/side, commission {args.commission} pts/round-trip",
         "",
         "## Results (R-multiples, 1R = risk from entry to stop)",
@@ -374,8 +392,17 @@ def main():
                     help="points per round trip (default ≈ ES commission)")
     ap.add_argument("--long-only", action="store_true")
     ap.add_argument("--short-only", action="store_true")
+    ap.add_argument("--stop-mult", type=float, default=1.0,
+                    help="stop distance as multiple of OR width (1.0 = opposite side)")
+    ap.add_argument("--last-entry", default=None, metavar="HH:MM",
+                    help="no new entries at/after this ET time")
     ap.add_argument("--out-dir", default=os.path.join(HERE, "results"))
     args = ap.parse_args()
+
+    last_entry = None
+    if args.last_entry:
+        h, m = args.last_entry.split(":")
+        last_entry = dtime(int(h), int(m))
 
     bars = load_bars(args.csv)
     days = group_by_day(bars)
@@ -384,7 +411,8 @@ def main():
         t = backtest_day(day_bars, args.or_minutes, args.slippage,
                          args.commission, args.target_r,
                          allow_long=not args.short_only,
-                         allow_short=not args.long_only)
+                         allow_short=not args.long_only,
+                         stop_mult=args.stop_mult, last_entry=last_entry)
         if t:
             trades.append(t)
 

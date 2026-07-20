@@ -59,6 +59,28 @@ answering "does this rule help?" — add a filter (only trade with the daily
 trend, skip tiny/huge opening ranges, skip FOMC days), rerun, compare. Demand
 an edge that survives costs across the whole sample before risking a dollar.
 
+## The 75% win-rate hunt (`optimize.py`)
+
+`python3 optimize.py` grid-searches **864 configurations** (direction ×
+opening-range length × target × stop width × entry cutoff) and writes the full
+ranked grid plus a train/test analysis to
+[`results/optimization.md`](results/optimization.md). Headline findings:
+
+- **A ≥75% win rate exists.** Six configs cleared it; the best — *shorts only,
+  60-min opening range, 0.25R target, opposite-side stop, entries before noon*
+  — hit **76.1% win rate** and even made +0.061R/trade on the full sample.
+- **It does not survive out of sample.** Split the data in half: that config
+  earns +0.147R/trade at 83% in the first half, then **−0.026R/trade at 70%**
+  in the second. The "edge" was the search finding luck.
+- **Win rate was never the right target.** The best-expectancy config found
+  (shorts, 90-min range, 1.5R target, half-range stop) wins only 54.5% of the
+  time but made +0.256R/trade *and stayed positive in both halves*
+  (+0.315R → +0.200R). Even that is search-selected and needs fresh data
+  before belief.
+- Mechanically, every high-win-rate row is the same trick: tiny target, big
+  stop. You win 0.25R four times, then one −1R loss takes it all back. Win
+  rate is a comfort metric; expectancy × trades is the account balance.
+
 ## About the data (and how to get more)
 
 This environment can't reach Yahoo/Stooq (network policy), so the dataset was

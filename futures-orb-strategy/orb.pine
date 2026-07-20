@@ -31,6 +31,8 @@ entrySess = input.session("1000-1555", "Entry window (ET)")
 flatSess  = input.session("1555-1600", "Go-flat window (ET)")
 useTarget = input.bool(false, "Use take-profit target")
 targetR   = input.float(2.0, "Target (R multiples)", minval = 0.25, step = 0.25)
+stopMult  = input.float(1.0, "Stop distance (× OR width)", minval = 0.25, step = 0.25,
+     tooltip = "1.0 = classic stop at the opposite side of the range")
 allowLong  = input.bool(true, "Allow longs")
 allowShort = input.bool(true, "Allow shorts")
 
@@ -73,13 +75,16 @@ if not canEnter and strategy.position_size == 0
     strategy.cancel_all()
 
 // ---------------- Exits ----------------
+orWidth = orH - orL
 if strategy.position_size > 0
-    riskL = strategy.position_avg_price - orL
-    strategy.exit("XL", "Long", stop = orL,
+    stopL = orH - stopMult * orWidth
+    riskL = strategy.position_avg_price - stopL
+    strategy.exit("XL", "Long", stop = stopL,
          limit = useTarget ? strategy.position_avg_price + targetR * riskL : na)
 if strategy.position_size < 0
-    riskS = orH - strategy.position_avg_price
-    strategy.exit("XS", "Short", stop = orH,
+    stopS = orL + stopMult * orWidth
+    riskS = stopS - strategy.position_avg_price
+    strategy.exit("XS", "Short", stop = stopS,
          limit = useTarget ? strategy.position_avg_price - targetR * riskS : na)
 
 // flat into the close, always
