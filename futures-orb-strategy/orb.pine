@@ -1,0 +1,105 @@
+//@version=5
+// 30-Minute Opening Range Breakout (ORB) — mirrors STRATEGY.md / backtest.py
+//
+// HOW TO USE
+//   1. TradingView → open a chart of MES1!, ES1!, or SPY.
+//   2. Set the chart timeframe to 5 minutes (any TF that divides 30 works).
+//   3. Pine Editor → paste this file → "Add to chart".
+//   4. The Strategy Tester tab shows TradingView's own backtest of these rules.
+//   5. Right-click the strategy → "Add alert" to get entry/exit alerts, then
+//      place the actual orders in your broker app (e.g. Robinhood). Robinhood
+//      cannot run Pine Script natively — TradingView is the chart/signal layer.
+//
+// RULES (identical to the Python backtest)
+//   * Opening range = 9:30–10:00 ET high/low. One trade/day, first break wins.
+//   * Long stop-order at OR high; short stop-order at OR low.
+//   * Initial stop = opposite side of the range. Optional take-profit in R.
+//   * Everything closed at 15:55 ET. No overnights.
+
+strategy("ORB 30min (one trade/day)",
+     overlay = true,
+     initial_capital = 25000,
+     default_qty_type = strategy.fixed,
+     default_qty_value = 1,
+     pyramiding = 0,
+     calc_on_every_tick = false)
+
+// ---------------- Inputs ----------------
+tz        = "America/New_York"
+orSess    = input.session("0930-1000", "Opening range window (ET)")
+entrySess = input.session("1000-1555", "Entry window (ET)")
+flatSess  = input.session("1555-1600", "Go-flat window (ET)")
+useTarget = input.bool(false, "Use take-profit target")
+targetR   = input.float(2.0, "Target (R multiples)", minval = 0.25, step = 0.25)
+stopMult  = input.float(1.0, "Stop distance (× OR width)", minval = 0.25, step = 0.25,
+     tooltip = "1.0 = classic stop at the opposite side of the range")
+allowLong  = input.bool(true, "Allow longs")
+allowShort = input.bool(true, "Allow shorts")
+
+inOR   = not na(time(timeframe.period, orSess + ":23456", tz))
+inEntry = not na(time(timeframe.period, entrySess + ":23456", tz))
+inFlat  = not na(time(timeframe.period, flatSess + ":23456", tz))
+
+// ---------------- Opening range ----------------
+var float orH = na
+var float orL = na
+var bool tradedToday = false
+
+orStarting = inOR and not inOR[1]
+if orStarting                      // new session: reset state
+    orH := high
+    orL := low
+    tradedToday := false
+else if inOR
+    orH := math.max(orH, high)
+    orL := math.min(orL, low)
+
+orDone = not inOR and not na(orH)
+
+// ---------------- One trade per day ----------------
+justOpened = strategy.position_size != 0 and strategy.position_size[1] == 0
+if justOpened
+    tradedToday := true
+    // first fill wins the day: cancel the other side's resting stop order
+    strategy.cancel("Long")
+    strategy.cancel("Short")
+
+// ---------------- Entries (stop orders at the range) ----------------
+canEnter = orDone and inEntry and not tradedToday and strategy.position_size == 0
+if canEnter
+    if allowLong
+        strategy.entry("Long", strategy.long, stop = orH)
+    if allowShort
+        strategy.entry("Short", strategy.short, stop = orL)
+if not canEnter and strategy.position_size == 0
+    strategy.cancel_all()
+
+// ---------------- Exits ----------------
+orWidth = orH - orL
+if strategy.position_size > 0
+    stopL = orH - stopMult * orWidth
+    riskL = strategy.position_avg_price - stopL
+    strategy.exit("XL", "Long", stop = stopL,
+         limit = useTarget ? strategy.position_avg_price + targetR * riskL : na)
+if strategy.position_size < 0
+    stopS = orL + stopMult * orWidth
+    riskS = stopS - strategy.position_avg_price
+    strategy.exit("XS", "Short", stop = stopS,
+         limit = useTarget ? strategy.position_avg_price - targetR * riskS : na)
+
+// flat into the close, always
+if inFlat
+    strategy.cancel_all()
+    strategy.close_all(comment = "EOD flat")
+
+// ---------------- Plots & alerts ----------------
+plot(orDone ? orH : na, "OR High", color = color.new(color.teal, 0),
+     style = plot.style_linebr, linewidth = 2)
+plot(orDone ? orL : na, "OR Low", color = color.new(color.red, 0),
+     style = plot.style_linebr, linewidth = 2)
+bgcolor(inOR ? color.new(color.gray, 90) : na)
+
+longBreak  = canEnter and allowLong and ta.crossover(high, orH)
+shortBreak = canEnter and allowShort and ta.crossunder(low, orL)
+alertcondition(longBreak,  "ORB long break",  "ORB: price broke above the opening range high")
+alertcondition(shortBreak, "ORB short break", "ORB: price broke below the opening range low")
