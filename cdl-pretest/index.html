@@ -1,0 +1,844 @@
+<title>Texas Class A CDL Pretest</title>
+<meta name="description" content="Unofficial practice simulator for the four Texas DPS knowledge tests required for a Class A CDL: Texas Commercial Rules, General Knowledge, Air Brakes, and Combination Vehicles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --ground: #F3F5F2;
+    --surface: #FFFFFF;
+    --surface-2: #E9EDE9;
+    --ink: #16211B;
+    --muted: #5E6E66;
+    --line: #D3DAD4;
+    --line-strong: #A9B5AD;
+    --accent: #1F4470;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #E3EBF5;
+    --amber: #D8920C;
+    --amber-soft: #FBF1DA;
+    --pass: #2E7D4F;
+    --pass-soft: #DFF0E5;
+    --fail: #B4392E;
+    --fail-soft: #F7E1DE;
+    --focus: #1F4470;
+    --shadow: 0 1px 2px rgba(22,33,27,.06), 0 6px 18px rgba(22,33,27,.06);
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0F1512;
+      --surface: #171E1A;
+      --surface-2: #1F2823;
+      --ink: #E7ECE8;
+      --muted: #9CAAA2;
+      --line: #2B352F;
+      --line-strong: #46534B;
+      --accent: #8DB3E2;
+      --accent-ink: #0F1512;
+      --accent-soft: #1C2A3B;
+      --amber: #F2B534;
+      --amber-soft: #33290F;
+      --pass: #62C286;
+      --pass-soft: #14301F;
+      --fail: #E4715F;
+      --fail-soft: #3A1B17;
+      --focus: #8DB3E2;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0F1512;
+    --surface: #171E1A;
+    --surface-2: #1F2823;
+    --ink: #E7ECE8;
+    --muted: #9CAAA2;
+    --line: #2B352F;
+    --line-strong: #46534B;
+    --accent: #8DB3E2;
+    --accent-ink: #0F1512;
+    --accent-soft: #1C2A3B;
+    --amber: #F2B534;
+    --amber-soft: #33290F;
+    --pass: #62C286;
+    --pass-soft: #14301F;
+    --fail: #E4715F;
+    --fail-soft: #3A1B17;
+    --focus: #8DB3E2;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { background: var(--ground); }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .wrap { max-width: 800px; margin: 0 auto; padding: 24px 20px 64px; }
+
+  /* ---------- top strip (kiosk header) ---------- */
+  .strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    border-bottom: 2px solid var(--ink);
+    padding: 0 0 12px;
+    margin-bottom: 22px;
+  }
+  .strip .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .strip .star {
+    width: 34px; height: 34px; flex: none;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: 18px;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .strip .title { font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: .01em; line-height: 1.1; }
+  .strip .sub { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .strip .right { text-align: right; font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .strip .right b { color: var(--ink); font-weight: 500; }
+
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: .005em; margin: 6px 0 12px; text-wrap: balance; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 26px; line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+  p { margin: 0 0 12px; max-width: 66ch; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 62ch; }
+
+  /* ---------- test slip (landing) ---------- */
+  .slip { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); margin: 22px 0; }
+  .slip-head {
+    display: grid; grid-template-columns: 34px 1fr 96px 96px 120px; gap: 12px; align-items: end;
+    padding: 12px 16px 8px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  }
+  .row {
+    display: grid; grid-template-columns: 34px 1fr 96px 96px 120px; gap: 12px; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--line);
+    text-align: left; width: 100%; background: transparent; border-left: 0; border-right: 0; border-top: 0;
+    cursor: pointer;
+  }
+  .row:last-child { border-bottom: 0; }
+  .row:hover { background: var(--surface-2); }
+  .row .n { font-family: var(--display); font-weight: 700; font-size: 24px; color: var(--muted); line-height: 1; }
+  .row .name { font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.1; }
+  .row .desc { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .row .num { font-family: var(--mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .row .num small { display: block; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .best { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 13px; padding: 4px 8px; border: 1px solid var(--line-strong); }
+  .best.pass { color: var(--pass); border-color: var(--pass); background: var(--pass-soft); }
+  .best.fail { color: var(--fail); border-color: var(--fail); background: var(--fail-soft); }
+  .best.none { color: var(--muted); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 18px 0 8px; }
+  .mode { display: inline-flex; border: 1px solid var(--line-strong); }
+  .mode button { background: var(--surface); border: 0; padding: 9px 14px; cursor: pointer; font-weight: 500; font-size: 15px; }
+  .mode button + button { border-left: 1px solid var(--line-strong); }
+  .mode button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+  .mode-note { font-size: 14px; color: var(--muted); max-width: 46ch; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent);
+    padding: 12px 20px; font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: .02em;
+    cursor: pointer; text-transform: uppercase;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+  .btn.quiet { background: transparent; color: var(--accent); border-color: transparent; padding-left: 8px; padding-right: 8px; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn kbd { font-family: var(--mono); font-size: 12px; font-weight: 400; opacity: .75; text-transform: none; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 26px 0 8px; }
+  .fact { border-top: 2px solid var(--ink); padding-top: 10px; }
+  .fact .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .fact .v { font-size: 15px; margin-top: 4px; }
+  .fine { font-size: 13.5px; color: var(--muted); margin-top: 26px; max-width: 70ch; }
+
+  /* ---------- question screen ---------- */
+  .rail { height: 6px; background: var(--surface-2); margin: -10px 0 26px; position: relative; }
+  .rail > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--amber); transition: width .25s ease; }
+  .qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .qnum { font-family: var(--display); font-weight: 700; font-size: 30px; line-height: 1; }
+  .qnum small { font-family: var(--mono); font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .question { font-size: 22px; line-height: 1.4; font-weight: 500; margin: 0 0 20px; max-width: 34em; text-wrap: pretty; }
+
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    display: grid; grid-template-columns: 44px 1fr; align-items: stretch;
+    background: var(--surface); border: 1px solid var(--line-strong); text-align: left; padding: 0; cursor: pointer;
+    min-height: 56px;
+  }
+  .opt:hover { border-color: var(--ink); }
+  .opt .key {
+    display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 20px;
+    background: var(--surface-2); border-right: 1px solid var(--line-strong); color: var(--muted);
+  }
+  .opt .txt { padding: 13px 16px; font-size: 17px; line-height: 1.4; }
+  .opt[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .opt[aria-checked="true"] .key { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .opt.correct { border-color: var(--pass); box-shadow: inset 0 0 0 2px var(--pass); background: var(--pass-soft); }
+  .opt.correct .key { background: var(--pass); color: #fff; border-color: var(--pass); }
+  .opt.wrong { border-color: var(--fail); box-shadow: inset 0 0 0 2px var(--fail); background: var(--fail-soft); }
+  .opt.wrong .key { background: var(--fail); color: #fff; border-color: var(--fail); }
+  .opt[disabled] { cursor: default; }
+  .opt[disabled]:hover { border-color: var(--line-strong); }
+  .opt.correct[disabled]:hover { border-color: var(--pass); }
+  .opt.wrong[disabled]:hover { border-color: var(--fail); }
+
+  .explain { margin-top: 18px; padding: 14px 16px; border-left: 4px solid var(--amber); background: var(--amber-soft); font-size: 15.5px; }
+  .explain b { font-family: var(--display); font-size: 17px; letter-spacing: .02em; text-transform: uppercase; margin-right: 6px; }
+  .explain .ref { font-family: var(--mono); font-size: 12px; color: var(--muted); display: block; margin-top: 6px; }
+
+  .actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .hint { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- results ---------- */
+  .score { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; padding: 22px 0 18px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); margin: 18px 0 22px; }
+  .score .big { font-family: var(--display); font-weight: 700; font-size: 84px; line-height: .9; font-variant-numeric: tabular-nums; }
+  .score .big small { font-size: 30px; color: var(--muted); font-weight: 600; }
+  .verdict { display: inline-block; font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: .04em; text-transform: uppercase; padding: 4px 12px; }
+  .verdict.pass { background: var(--pass); color: #fff; }
+  .verdict.fail { background: var(--fail); color: #fff; }
+  .meter { position: relative; height: 12px; background: var(--surface-2); margin-top: 12px; }
+  .meter > i { position: absolute; left: 0; top: 0; bottom: 0; }
+  .meter > i.got { background: var(--accent); }
+  .meter > s { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+  .meter-lbl { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .review { display: grid; gap: 14px; margin-top: 10px; }
+  .rv { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; border-left-width: 4px; }
+  .rv.miss { border-left-color: var(--fail); }
+  .rv.ok { border-left-color: var(--pass); }
+  .rv .q { font-weight: 500; margin-bottom: 8px; }
+  .rv .ln { font-size: 15px; margin: 2px 0; }
+  .rv .ln b { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; margin-right: 8px; }
+  .rv .ln.you b { color: var(--fail); }
+  .rv .ln.ans b { color: var(--pass); }
+  .rv .why { font-size: 14.5px; color: var(--muted); margin-top: 8px; }
+  .filters { display: flex; gap: 8px; align-items: center; margin: 22px 0 6px; flex-wrap: wrap; }
+  .chip { background: var(--surface); border: 1px solid var(--line-strong); padding: 6px 12px; font-size: 14px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+
+  .seq { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .seq span { font-family: var(--mono); font-size: 12px; padding: 3px 8px; border: 1px solid var(--line-strong); color: var(--muted); }
+  .seq span.done.pass { border-color: var(--pass); color: var(--pass); }
+  .seq span.done.fail { border-color: var(--fail); color: var(--fail); }
+  .seq span.now { border-color: var(--ink); color: var(--ink); }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .wrap { padding: 16px 14px 48px; }
+    h1 { font-size: 36px; }
+    .slip-head { display: none; }
+    .row { grid-template-columns: 28px 1fr; grid-template-rows: auto auto; row-gap: 6px; }
+    .row .num { grid-column: 2; font-size: 13px; }
+    .row .num small { display: inline; margin-left: 4px; }
+    .row .numwrap { display: flex; gap: 14px; grid-column: 2; }
+    .score { grid-template-columns: 1fr; }
+    .score .big { font-size: 64px; }
+    .question { font-size: 20px; }
+    .strip .right { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .rail > i { transition: none; } }
+</style>
+
+<div class="wrap" id="app" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   QUESTION BANK
+   Each question: q = prompt, o = options (index 0 is ALWAYS the correct one;
+   options are shuffled at runtime), e = explanation, r = handbook reference.
+   Sections follow the Texas Commercial Motor Vehicle Drivers Handbook (DL-7C).
+   ========================================================================== */
+const BANK = {
+
+/* ------------------------------------------------------------------------
+   TEXAS COMMERCIAL RULES (Handbook Section 14, "Special Requirements")
+   DPS gives this test first. 20 questions drawn from a state pool.
+   ------------------------------------------------------------------------ */
+tx: [
+{q:"In Texas, a commercial motor vehicle must have its headlamps and other required lamps lit:", o:["From 30 minutes after sunset until 30 minutes before sunrise, and any time persons or vehicles cannot be seen clearly at 1,000 feet","Only between sunset and sunrise","Only when it is raining or foggy","From one hour after sunset until one hour before sunrise"], e:"Texas requires lighted lamps from 30 minutes after sunset to 30 minutes before sunrise, and any other time visibility is under 1,000 feet.", r:"§14 Lighting"},
+{q:"Every bus or truck 80 inches or more in overall width must have how many amber clearance lamps on the front?", o:["Two, one on each side","One in the center","Four","None; clearance lamps are only required on the rear"], e:"Vehicles 80 inches or wider carry two amber clearance lamps on the front and two red clearance lamps on the rear, one on each side, to mark the vehicle's width.", r:"§14 Lighting"},
+{q:"What color are the clearance lamps required on the rear of a truck, bus, or trailer 80 inches or more in width?", o:["Red","Amber","White","Blue"], e:"Rear clearance lamps are red. Front clearance lamps are amber.", r:"§14 Lighting"},
+{q:"Side marker lamps on the front half of a commercial vehicle are ______ and side marker lamps on the rear half are ______.", o:["Amber; red","Red; amber","White; red","Amber; white"], e:"Front side markers and front side reflectors are amber; rear side markers and rear side reflectors are red.", r:"§14 Lighting"},
+{q:"Rear reflectors on a commercial vehicle must be visible at night from what distance when in front of lawful upper (high) headlamp beams?", o:["100 to 600 feet","50 to 200 feet","1,000 feet","300 feet"], e:"Required reflectors must be visible at night from all distances between 100 and 600 feet when directly in front of lawful upper headlamp beams.", r:"§14 Lighting"},
+{q:"Tail lamps on a commercial vehicle must be red and visible from a distance of at least:", o:["1,000 feet","300 feet","500 feet","100 feet"], e:"Tail lamps must emit red light plainly visible from 1,000 feet to the rear.", r:"§14 Lighting"},
+{q:"A stop lamp (brake light) must be visible from at least how far away in normal sunlight?", o:["300 feet","100 feet","500 feet","1,000 feet"], e:"Stop lamps must be visible from a distance of at least 300 feet to the rear in normal sunlight.", r:"§14 Lighting"},
+{q:"Clearance lamps and side marker lamps must be visible from what distance?", o:["500 feet","100 feet","1,000 feet","300 feet"], e:"Clearance lamps, side marker lamps and identification lamps must be visible from at least 500 feet.", r:"§14 Lighting"},
+{q:"The rear license plate on a commercial vehicle must be lit by a white light so that it is clearly legible from:", o:["50 feet","100 feet","300 feet","500 feet"], e:"A tail lamp or separate lamp must illuminate the rear license plate with white light so the plate is legible from 50 feet.", r:"§14 Lighting"},
+{q:"During daylight, a load that extends 4 feet or more beyond the rear of the vehicle must be marked with:", o:["A red flag or cloth at least 12 inches square at the extreme rear of the load","A white flag at least 18 inches square","An amber flashing light","Nothing, as long as the vehicle is under 65 feet long"], e:"A load projecting 4 feet or more beyond the rear needs a red flag at least 12 inches square by day, and a red light visible from 500 feet at night.", r:"§14 Projecting loads"},
+{q:"At night, a load extending 4 feet or more beyond the rear of a vehicle must display:", o:["A red light visible from at least 500 feet","A red flag at least 12 inches square","Two amber lights","Reflective tape only"], e:"At night the projecting load must carry a red lamp visible from at least 500 feet to the rear and sides.", r:"§14 Projecting loads"},
+{q:"Without a special permit, a load may not extend more than ______ beyond the front of the vehicle or more than ______ beyond the rear.", o:["3 feet; 4 feet","4 feet; 3 feet","2 feet; 6 feet","5 feet; 5 feet"], e:"Texas limits load overhang to 3 feet beyond the front and 4 feet beyond the rear unless an oversize permit has been issued.", r:"§14 Size and weight"},
+{q:"What is the maximum width of a commercial motor vehicle (not counting safety devices such as mirrors) on a Texas highway without a permit?", o:["8 feet 6 inches (102 inches)","8 feet (96 inches)","9 feet (108 inches)","10 feet (120 inches)"], e:"The legal maximum width is 102 inches, or 8 feet 6 inches, excluding safety equipment like mirrors.", r:"§14 Size and weight"},
+{q:"What is the maximum height of a vehicle, including its load, allowed on Texas highways without a permit?", o:["14 feet","13 feet 6 inches","15 feet","12 feet"], e:"Texas allows a maximum height of 14 feet. The driver is still responsible for clearing any lower bridge or overpass.", r:"§14 Size and weight"},
+{q:"What is the maximum length of a single motor vehicle (such as a straight truck or bus) in Texas without a permit?", o:["45 feet","40 feet","53 feet","65 feet"], e:"A single motor vehicle may not exceed 45 feet in length. Semitrailers and combinations have separate limits.", r:"§14 Size and weight"},
+{q:"In a truck-tractor and semitrailer combination, the semitrailer may not be longer than:", o:["59 feet","45 feet","53 feet","65 feet"], e:"Texas allows a semitrailer up to 59 feet when operated in a truck-tractor/semitrailer combination.", r:"§14 Size and weight"},
+{q:"When a truck-tractor pulls two trailers (twin trailers), each trailer may not be longer than:", o:["28.5 feet","30 feet","45 feet","40 feet"], e:"In a truck-tractor, semitrailer, trailer (twin) combination, neither trailer may exceed 28.5 feet.", r:"§14 Size and weight"},
+{q:"What is the maximum overall length of a truck and trailer combination (a truck, not a truck-tractor, pulling a trailer) in Texas?", o:["65 feet","45 feet","59 feet","75 feet"], e:"A combination of a truck and trailer, or any combination other than a truck-tractor/semitrailer, is limited to 65 feet overall.", r:"§14 Size and weight"},
+{q:"The maximum gross weight allowed for a vehicle or combination on a Texas highway without a permit is:", o:["80,000 pounds","72,000 pounds","100,000 pounds","64,000 pounds"], e:"The legal maximum gross weight is 80,000 pounds, subject to axle limits and the bridge formula.", r:"§14 Size and weight"},
+{q:"What is the maximum weight allowed on a single axle in Texas?", o:["20,000 pounds","34,000 pounds","18,000 pounds","26,000 pounds"], e:"Single axle: 20,000 pounds. Tandem axle group: 34,000 pounds. Gross: 80,000 pounds.", r:"§14 Size and weight"},
+{q:"What is the maximum weight allowed on a tandem axle group in Texas?", o:["34,000 pounds","20,000 pounds","40,000 pounds","30,000 pounds"], e:"A tandem axle group may carry up to 34,000 pounds.", r:"§14 Size and weight"},
+{q:"The weight on any one tire may not exceed:", o:["650 pounds per inch of tire width","500 pounds per inch of tire width","1,000 pounds per inch of tire width","300 pounds per inch of tire width"], e:"Texas limits tire loading to 650 pounds for each inch of tire width.", r:"§14 Size and weight"},
+{q:"Except when pulling poles, pipes or similar objects that cannot be dismembered, the drawbar or connection between two vehicles may not be longer than:", o:["15 feet","10 feet","20 feet","25 feet"], e:"The connection between towed vehicles is limited to 15 feet, except for loads such as poles or pipes that cannot be taken apart.", r:"§14 Towing and coupling"},
+{q:"When a chain, rope, or cable is used as the connection to tow a vehicle, what must be displayed on the connection?", o:["A white flag or cloth at least 12 inches square","A red flag at least 12 inches square","An amber reflector","Nothing extra is required"], e:"A chain, rope, or cable used as a towing connection must carry a white flag or cloth at least 12 inches square so other drivers can see it.", r:"§14 Towing and coupling"},
+{q:"In addition to the hitch or coupling, a towed trailer (other than a fifth-wheel semitrailer) must be attached with:", o:["Safety chains strong enough to hold the trailer if the hitch fails","A second hitch ball","A white flag","A breakaway cable only"], e:"Safety chains of sufficient strength are required as a secondary connection in case the primary hitch fails.", r:"§14 Towing and coupling"},
+{q:"A trailer or semitrailer with a gross weight of more than ______ must be equipped with brakes.", o:["4,500 pounds","10,000 pounds","2,000 pounds","15,000 pounds"], e:"Texas requires brakes on any trailer, semitrailer or pole trailer with a gross weight over 4,500 pounds.", r:"§14 Brakes"},
+{q:"A trailer with a gross weight of more than 15,000 pounds must have brakes that:", o:["Apply automatically if the trailer breaks away from the towing vehicle","Are operated only by the trailer hand valve","Work only on the rear axle","Are released automatically on breakaway"], e:"Heavier trailers must have breakaway brakes that set automatically if the trailer separates from the towing vehicle.", r:"§14 Brakes"},
+{q:"Which emergency equipment must a commercial truck, truck-tractor, or bus carry?", o:["A fire extinguisher and emergency warning devices such as reflective triangles","A tow chain and a shovel","A first-aid kit and a flashlight","A spare tire and a jack"], e:"Required emergency equipment is a properly rated, charged fire extinguisher, warning devices (three reflective triangles or flares), and spare fuses if the vehicle uses fuses.", r:"§14 Emergency equipment"},
+{q:"When a commercial vehicle is stopped on the roadway or shoulder, warning devices must be placed within:", o:["10 minutes","30 minutes","1 hour","5 minutes"], e:"Warning devices must be set out as soon as possible and within 10 minutes of stopping.", r:"§14 Emergency equipment"},
+{q:"On a two-way road, where should you place your three reflective triangles after stopping on the shoulder?", o:["10 feet behind, 100 feet behind, and 100 feet ahead of the vehicle","10, 100, and 200 feet behind the vehicle","All three directly behind the vehicle","One on each side and one 50 feet behind"], e:"Two-lane, two-way road: one triangle within 10 feet of the rear toward traffic, one about 100 feet behind, and one about 100 feet ahead.", r:"§14 Emergency equipment"},
+{q:"On a one-way or divided highway, warning triangles should be placed:", o:["10 feet, 100 feet, and 200 feet behind the vehicle toward approaching traffic","10 feet behind, 100 feet behind, and 100 feet ahead","100, 200, and 300 feet ahead","Only one triangle 100 feet behind"], e:"On a one-way or divided highway all three devices go to the rear: 10, 100 and 200 feet toward approaching traffic.", r:"§14 Emergency equipment"},
+{q:"If you stop within 500 feet of a hill, curve, or other obstruction to the view, the rear warning device should be placed:", o:["100 to 500 feet back, so drivers have warning before reaching the obstruction","Exactly 100 feet back","10 feet back only","On top of the hill"], e:"When visibility is blocked by a hill or curve, move the rear triangle back 100 to 500 feet to give approaching traffic enough warning.", r:"§14 Emergency equipment"},
+{q:"A driver of a truck or a vehicle towing another vehicle, traveling outside a business or residence district and following another truck or towing vehicle, must:", o:["Leave enough space so that a passing vehicle can safely enter and occupy the space","Stay within two vehicle lengths of the vehicle ahead","Follow no closer than 50 feet","Use the left lane at all times"], e:"Texas law requires trucks following trucks outside built-up areas to leave a gap large enough for an overtaking vehicle to move into safely.", r:"§14 Following distance"},
+{q:"Under Texas law, you must signal your intention to turn continuously for at least:", o:["The last 100 feet before the turn","The last 50 feet before the turn","The last 200 feet before the turn","Three seconds"], e:"Turn signals must be given continuously for at least the last 100 feet of travel before turning.", r:"§14 Traffic rules"},
+{q:"A commercial vehicle required to stop at a railroad crossing must stop:", o:["Within 50 feet but not less than 15 feet from the nearest rail","Within 100 feet but not less than 25 feet from the nearest rail","At least 5 feet from the nearest rail","Within 10 feet of the nearest rail"], e:"Vehicles that must stop at crossings (buses, placarded hazmat vehicles, and any vehicle when a train is approaching) stop 15 to 50 feet from the nearest rail.", r:"§14 Railroad crossings"},
+{q:"While crossing railroad tracks in a commercial vehicle, you should:", o:["Never shift gears while on the tracks","Shift to a lower gear on the tracks","Stop on the tracks if the signal starts","Speed up and shift into a higher gear"], e:"Do not shift gears while crossing the tracks. A missed shift could stall the vehicle on the crossing.", r:"§14 Railroad crossings"},
+{q:"Which of these vehicles must stop at every railroad crossing (unless it is marked exempt or controlled by a green traffic signal)?", o:["A bus carrying passengers and any vehicle carrying placarded hazardous materials","Any vehicle over 10,000 pounds","Only school buses","All commercial vehicles regardless of cargo"], e:"Buses and vehicles transporting placarded hazardous materials must stop at all railroad crossings except those marked exempt or controlled by a green signal.", r:"§14 Railroad crossings"},
+{q:"In Texas, a commercial driver is considered intoxicated while operating a commercial vehicle with a blood or breath alcohol concentration of:", o:["0.04 or more","0.08 or more","0.02 or more","0.10 or more"], e:"For CMV operation the limit is 0.04 BAC, half the 0.08 limit for non-commercial drivers.", r:"§14 Alcohol"},
+{q:"A CDL holder found with any detectable amount of alcohol while operating a commercial vehicle will be:", o:["Placed out of service for 24 hours","Given a written warning only","Fined $100","Allowed to continue if under 0.04"], e:"Any measurable alcohol, even below 0.04, results in an immediate 24-hour out-of-service order.", r:"§14 Alcohol"},
+{q:"If you refuse to give a breath or blood specimen when lawfully requested while driving a commercial vehicle, your CDL will be disqualified for at least:", o:["One year","90 days","6 months","30 days"], e:"Under implied consent, refusing a test is treated like a first major offense: a one-year disqualification (three years if hauling hazmat).", r:"§14 Alcohol"},
+{q:"What is the minimum age to hold a Texas CDL for intrastate (within Texas only) driving?", o:["18","21","17","25"], e:"Texas issues CDLs at 18 for intrastate driving. You must be 21 to drive interstate, haul hazardous materials, or transport passengers across state lines.", r:"§14 Licensing"},
+{q:"A CDL holder who is under 21 years of age:", o:["Is restricted to intrastate commerce and may not transport hazardous materials","May drive interstate but not haul hazmat","May do anything a 21-year-old CDL holder can do","May only drive Class B vehicles"], e:"Drivers under 21 carry an intrastate-only restriction and cannot transport placarded hazardous materials.", r:"§14 Licensing"},
+{q:"A Texas Commercial Learner Permit (CLP) is valid for:", o:["180 days and may be renewed once","One year with unlimited renewals","30 days","Until the driver passes the skills test, with no expiration"], e:"A Texas CLP is valid for 180 days (or until your driver license expires, whichever is first) and can be renewed one time.", r:"§14 Licensing"},
+{q:"How long must you hold a Commercial Learner Permit before you can take the CDL skills (driving) test?", o:["At least 14 days","At least 30 days","At least 7 days","There is no waiting period"], e:"Federal rules require a CLP to be held for a minimum of 14 days before the skills test.", r:"§14 Licensing"},
+{q:"A CLP holder may drive a commercial vehicle only when:", o:["Accompanied by a CDL holder licensed for that class of vehicle who is seated beside the driver","Alone, during daylight hours","Accompanied by any licensed adult","Driving within 25 miles of home"], e:"A CLP is a learner permit. A properly licensed CDL holder must be in the front seat while you drive.", r:"§14 Licensing"},
+{q:"CDL applicants must self-certify the type of driving they do. A driver who operates in interstate commerce and is subject to the federal medical requirements should select:", o:["Non-excepted interstate, and provide a medical examiner's certificate","Excepted interstate","Non-excepted intrastate","Excepted intrastate"], e:"Non-excepted interstate drivers must keep a valid medical examiner's certificate (DOT medical card) on file with DPS.", r:"§14 Medical certification"},
+{q:"If your DOT medical certificate expires and DPS does not receive a new one, what happens to your CDL?", o:["Your commercial driving privilege is downgraded (removed)","Nothing changes for one year","You receive a $50 fine only","You are limited to Class B vehicles"], e:"Non-excepted interstate drivers who let their medical certification lapse lose their commercial privilege until a new certificate is filed.", r:"§14 Medical certification"},
+{q:"If you move, how long do you have to notify Texas DPS of your new address?", o:["30 days","10 days","60 days","90 days"], e:"Texas requires notice of a change of address within 30 days.", r:"§14 Licensing"},
+{q:"If you are convicted of a traffic violation (other than parking) in another state, you must notify Texas DPS within:", o:["30 days","10 days","24 hours","6 months"], e:"Out-of-state convictions must be reported to your home state licensing agency within 30 days.", r:"§14 Licensing"},
+{q:"If your CDL is suspended, revoked, or cancelled, you must notify your employer:", o:["Before the end of the next business day","Within 30 days","Within 7 days","Only if your employer asks"], e:"You must tell your employer of a suspension, revocation, cancellation, or disqualification by the end of the business day after you receive notice.", r:"§14 Licensing"},
+{q:"A Texas intrastate commercial driver may drive a maximum of ______ hours after 8 consecutive hours off duty.", o:["12 hours","11 hours","10 hours","15 hours"], e:"Texas intrastate rules allow 12 hours of driving after 8 consecutive hours off duty. Interstate (federal) rules allow 11 hours after 10 hours off.", r:"§14 Hours of service"},
+{q:"Under Texas intrastate hours-of-service rules, a driver may not drive after being on duty for:", o:["15 hours","14 hours","12 hours","16 hours"], e:"Intrastate Texas drivers cannot drive after 15 hours on duty following 8 consecutive hours off.", r:"§14 Hours of service"},
+{q:"A Texas intrastate driver may not drive after having been on duty more than ______ hours in 7 consecutive days.", o:["70 hours","60 hours","80 hours","50 hours"], e:"The Texas intrastate weekly limit is 70 hours in 7 consecutive days. A 34-hour off-duty period restarts the count.", r:"§14 Hours of service"},
+{q:"A Texas intrastate driver found in violation of the 12-hour driving or 15-hour on-duty limit will be:", o:["Placed out of service for 8 consecutive hours","Fined $500 and allowed to continue","Placed out of service for 24 hours","Disqualified for 60 days"], e:"The Texas intrastate hours-of-service penalty is an 8-hour out-of-service order.", r:"§14 Hours of service"},
+{q:"Under Texas law, when approaching a stopped emergency vehicle, tow truck, or TxDOT vehicle with its lights activated, you must:", o:["Move over one lane if possible, or slow to 20 mph below the posted limit","Stop completely behind the vehicle","Flash your headlights and continue at the speed limit","Sound your horn and pass on the shoulder"], e:"Texas' Move Over/Slow Down law: vacate the adjacent lane when you can, otherwise slow to 20 mph below the limit (5 mph if the limit is 25 or less).", r:"§14 Traffic rules"},
+{q:"Which of these is true about passing on the right in Texas?", o:["It is allowed only when the vehicle ahead is turning left or the road has two or more lanes in your direction, and it can be done safely","It is never allowed","It is allowed any time by using the shoulder","It is allowed only on interstate highways"], e:"Passing on the right is legal only if the road is wide enough for two lanes in your direction or the vehicle ahead is making a left turn, and never by leaving the paved roadway.", r:"§14 Traffic rules"},
+{q:"On a limited-access (controlled-access) highway, a driver may back up:", o:["Never, whether on the roadway or the shoulder","Only on the shoulder","Only at night with flashers on","Only when a helper is guiding"], e:"Texas prohibits backing on the roadway or shoulder of a limited-access highway.", r:"§14 Traffic rules"},
+{q:"A vehicle carrying a load of loose material such as sand, gravel or dirt must:", o:["Be covered, or constructed so the material cannot blow, spill, or drop onto the roadway","Drive no faster than 45 mph","Display a red flag","Stay in the right lane only"], e:"Loose material must be enclosed, covered, or carried so it cannot escape the vehicle and land on the road.", r:"§14 Loads"},
+{q:"A commercial driver approaching a bridge posted with a weight limit lower than the vehicle's gross weight must:", o:["Not cross the bridge","Cross slowly in the center of the bridge","Cross only if no other traffic is present","Cross at normal speed"], e:"Posted bridge and culvert load limits are legal limits. If your gross weight exceeds the posting, find another route.", r:"§14 Size and weight"},
+{q:"A vehicle that is loaded or towing so that the driver cannot see the road behind must have:", o:["A side mirror that reflects the highway at least 200 feet to the rear","A back-up camera","A rear window defroster","An escort vehicle"], e:"Texas requires a mirror positioned to show the road for at least 200 feet to the rear when the view is blocked.", r:"§14 Equipment"},
+{q:"A commercial vehicle's horn must be audible under normal conditions from at least:", o:["200 feet","100 feet","500 feet","50 feet"], e:"Every motor vehicle must have a horn in good working order that can be heard from at least 200 feet.", r:"§14 Equipment"},
+{q:"Not more than how many lamps projecting a beam of more than 300 candlepower may be lit at one time on the front of a vehicle?", o:["Four","Two","Six","Eight"], e:"Texas limits the front of a vehicle to four lighted lamps of more than 300 candlepower at any one time.", r:"§14 Lighting"},
+{q:"Beginning in 2025, Texas ended annual safety inspections for non-commercial vehicles. Commercial motor vehicles:", o:["Must still pass an annual commercial vehicle safety inspection","No longer need any inspection","Need an inspection only every 3 years","Are inspected only when crossing state lines"], e:"Commercial vehicles remain subject to the annual commercial safety inspection even though passenger vehicles no longer need a safety inspection.", r:"§14 Inspection"},
+{q:"When a school bus is stopped with its red lights flashing on a roadway that is not divided, you must:", o:["Stop and remain stopped until the bus moves, the lights stop flashing, or the driver signals you to proceed","Slow to 20 mph and pass carefully","Stop only if you are behind the bus","Pass on the left at 10 mph"], e:"Traffic in both directions on an undivided road must stop for a school bus loading or unloading with red lights flashing.", r:"§14 Traffic rules"},
+{q:"Which CDL restriction code is placed on a license when the driver takes the skills test in a vehicle without air brakes?", o:["L (no air brake equipped CMV)","E (no manual transmission)","O (no tractor-trailer CMV)","Z (no full air brake CMV)"], e:"An L restriction results from testing in a vehicle without air brakes or failing the air brakes knowledge test. Z is for air-over-hydraulic brakes.", r:"§14 Licensing"},
+{q:"If you take your Class A skills test in a combination vehicle connected with a pintle hook instead of a fifth wheel, your CDL will carry which restriction?", o:["O (no tractor-trailer CMV)","L (no air brake equipped CMV)","M (no Class A passenger vehicle)","E (no manual transmission)"], e:"Testing without a fifth-wheel connection gives an O restriction, which bars driving a tractor-trailer.", r:"§14 Licensing"},
+{q:"Using a hand-held mobile phone while driving a commercial motor vehicle can result in a driver fine of up to:", o:["$2,750","$500","$11,000","$100"], e:"Drivers face fines up to $2,750; employers who allow it face up to $11,000. Two convictions in three years also bring a 60-day disqualification.", r:"§14 Traffic rules"},
+{q:"Which CDL class is required to drive a combination vehicle with a GCWR of 26,001 pounds or more when the towed unit weighs more than 10,000 pounds?", o:["Class A","Class B","Class C","Class M"], e:"Class A covers combinations with a gross combination weight rating of 26,001 or more where the towed vehicle is over 10,000 pounds.", r:"§14 Licensing"}
+],
+
+/* ------------------------------------------------------------------------
+   GENERAL KNOWLEDGE (Handbook Sections 1, 2, 3)  50 questions, 40 to pass
+   ------------------------------------------------------------------------ */
+gk: [
+{q:"You need a Class A CDL to drive:", o:["A combination of vehicles with a GCWR of 26,001 pounds or more, when the towed vehicle is heavier than 10,000 pounds","Any vehicle with a GVWR of 26,001 pounds or more","Any vehicle designed to carry 16 or more passengers","Any vehicle used to haul hazardous materials"], e:"Class A: GCWR of 26,001 or more with a towed unit over 10,000 pounds. Class B: single vehicle 26,001 or more. Class C: small vehicles carrying 16+ passengers or placarded hazmat.", r:"§1.1"},
+{q:"A single vehicle with a GVWR of 26,001 pounds or more, towing a trailer of 10,000 pounds or less, requires which class of CDL?", o:["Class B","Class A","Class C","No CDL is required"], e:"Class B covers heavy single vehicles that tow nothing or tow 10,000 pounds or less.", r:"§1.1"},
+{q:"Which vehicle requires a Class C CDL?", o:["A van designed to carry 16 or more passengers, including the driver, that does not meet Class A or B","A pickup truck towing a 12,000-pound trailer","A dump truck with a GVWR of 33,000 pounds","A motorcycle used for deliveries"], e:"Class C is for vehicles that do not meet Class A or B but carry 16 or more people (including the driver) or placarded hazardous materials.", r:"§1.1"},
+{q:"How many driver licenses may a commercial driver hold at one time?", o:["One","Two, if issued by different states","One for each class of vehicle","As many as needed"], e:"Federal law forbids holding more than one license. Violating this can bring fines and jail.", r:"§1.2"},
+{q:"If you are convicted of a traffic violation in any type of vehicle (except parking), you must notify your employer within:", o:["30 days","10 days","24 hours","60 days"], e:"Notify your employer within 30 days of any traffic conviction, and notify your licensing state within 30 days of an out-of-state conviction.", r:"§1.2"},
+{q:"It is illegal to operate a commercial motor vehicle with a blood alcohol concentration of:", o:["0.04 or more","0.08 or more","0.02 or more","0.10 or more"], e:"0.04 BAC or higher while driving a CMV is a major offense. Any detectable alcohol puts you out of service for 24 hours.", r:"§1.2"},
+{q:"A first conviction for driving a CMV under the influence of alcohol will disqualify you for at least:", o:["One year (three years if hauling hazardous materials)","90 days","Six months","Life"], e:"Major offenses bring a one-year disqualification for the first conviction, three years if the vehicle was placarded for hazmat, and life for a second conviction.", r:"§1.2"},
+{q:"A second conviction for a major offense such as DUI, leaving the scene of an accident, or using a CMV to commit a felony results in disqualification for:", o:["Life","Three years","Five years","Ten years"], e:"Two major offenses (in any combination) mean loss of the CDL for life.", r:"§1.2"},
+{q:"Two serious traffic violations (such as excessive speeding, reckless driving, or improper lane changes) within three years in a CMV will disqualify you for:", o:["60 days","120 days","One year","30 days"], e:"Two serious violations in three years: 60 days. Three in three years: 120 days.", r:"§1.2"},
+{q:"A first conviction for violating a railroad-highway grade crossing rule in a CMV brings a disqualification of at least:", o:["60 days","120 days","One year","30 days"], e:"Railroad crossing violations: 60 days for the first, 120 days for the second within three years, one year for the third.", r:"§1.2"},
+{q:"A first conviction for violating an out-of-service order will disqualify you for:", o:["At least 180 days","30 days","Life","One week"], e:"First violation: 180 days to one year. Second within ten years: two to five years. Third: three to five years.", r:"§1.2"},
+{q:"The most important reason you inspect your vehicle is:", o:["Safety, for yourself and other road users","To avoid tickets","To satisfy your dispatcher","To keep the vehicle clean"], e:"Vehicle inspection prevents breakdowns and crashes. It also keeps you legal, but safety is the main reason.", r:"§2.1"},
+{q:"During a trip you should inspect your vehicle:", o:["Within the first 50 miles for cargo, then every 3 hours or 150 miles, and after every break","Only at the start and end of the day","Every 500 miles","Only when a warning light comes on"], e:"Check cargo within the first 50 miles, then every 150 miles or three hours, and whenever you stop.", r:"§2.1"},
+{q:"What is the minimum tread depth required on the front (steering) tires of a commercial vehicle?", o:["4/32 inch","2/32 inch","1/32 inch","8/32 inch"], e:"Front tires need at least 4/32 inch of tread in every major groove. All other tires need 2/32 inch.", r:"§2.1"},
+{q:"What is the minimum tread depth for tires other than the steering tires?", o:["2/32 inch","4/32 inch","6/32 inch","1/32 inch"], e:"Non-steering tires must have at least 2/32 inch of tread. Front tires need 4/32.", r:"§2.1"},
+{q:"Which of these is NOT allowed on the same axle?", o:["Mixing radial and bias-ply tires","Two tires from different manufacturers","Two tires of the same size","Two retreaded tires on a truck's drive axle"], e:"Radial and bias-ply tires must never be mixed on the same axle. Sizes should match and duals must not touch.", r:"§2.1"},
+{q:"Rust trails or streaks around wheel lug nuts usually mean:", o:["The nuts are loose","The wheel has been recently replaced","The tire is overinflated","The brakes are overheating"], e:"Rust streaks radiating from lug nuts are a sign the nuts have been loose. Check tightness.", r:"§2.1"},
+{q:"Steering wheel play should not exceed:", o:["10 degrees (about 2 inches on a 20-inch wheel)","20 degrees","5 degrees","45 degrees"], e:"More than 10 degrees of free play makes the vehicle hard to steer.", r:"§2.1"},
+{q:"Missing or broken leaves in a leaf spring:", o:["Are dangerous, and the vehicle should not be driven","Are fine as long as fewer than half are missing","Only matter on the front axle","Are a cosmetic issue only"], e:"Any missing or broken spring leaf is a defect; one-fourth or more missing puts the vehicle out of service.", r:"§2.1"},
+{q:"Which of the following is required emergency equipment on a commercial vehicle?", o:["A fire extinguisher, spare electrical fuses (unless equipped with circuit breakers), and three reflective warning triangles","A tow rope and jumper cables","A spare tire and a jack","A shovel and tire chains"], e:"Required: charged and rated fire extinguisher, spare fuses if fuses are used, and warning devices such as three reflective triangles.", r:"§2.1"},
+{q:"After starting the engine, oil pressure should:", o:["Come up to normal within seconds","Take a few minutes to register","Stay at zero until the engine warms up","Read high, then drop to zero"], e:"Oil pressure should rise to normal within seconds. If it does not, shut the engine off.", r:"§2.2"},
+{q:"Which of these is the correct order of the seven-step pre-trip inspection?", o:["Vehicle overview, engine compartment, inside the cab, turn off engine and check lights, walk-around, check signal lights, start engine and check brakes","Walk-around, engine compartment, vehicle overview, inside the cab, check brakes, check lights, check signals","Inside the cab, walk-around, vehicle overview, engine compartment, check brakes, check lights, check signals","Check brakes, check lights, walk-around, engine compartment, vehicle overview, inside the cab, check signals"], e:"Step 1 overview and leaks, 2 engine compartment, 3 start engine and check inside the cab, 4 engine off and lights on, 5 walk-around, 6 signal lights, 7 start engine and test brakes.", r:"§2.2"},
+{q:"When you approach your vehicle at the start of an inspection, you should look under it for:", o:["Fresh oil, coolant, grease, or fuel leaks","Loose lug nuts","Uneven tire wear","Hydraulic hoses"], e:"Step one of the inspection includes checking for leaks and hazards under the vehicle.", r:"§2.2"},
+{q:"To test hydraulic brakes for leaks, you should:", o:["Pump the pedal three times, then hold firm pressure for five seconds; the pedal should not move","Drive at 30 mph and stop hard","Pull the parking brake while moving","Press the pedal once quickly"], e:"If the pedal sinks during the five-second hold, the system may have a leak.", r:"§2.2"},
+{q:"To test the parking brake, you should:", o:["Set it, put the vehicle in a low gear, and gently try to pull forward; the vehicle should not move","Drive at 20 mph and apply it","Check that the light on the dash comes on","Release it on a hill and see if the vehicle rolls"], e:"The parking brake should hold the vehicle when you gently apply power against it in low gear.", r:"§2.2"},
+{q:"To test service brakes, you should drive about ______ and push the brake pedal firmly.", o:["5 mph","20 mph","35 mph","55 mph"], e:"At about 5 mph, apply the brakes firmly and note any pulling, unusual pedal feel, or delayed stopping.", r:"§2.2"},
+{q:"When backing, you should always back toward the driver's side when possible because:", o:["You can see better on that side","It is required by law","The vehicle turns more sharply that way","Helpers can only stand on that side"], e:"Backing toward the driver's side lets you watch the rear of the vehicle out the window instead of relying on mirrors.", r:"§2.2"},
+{q:"When using a helper to back, the most important hand signal to agree on is:", o:["Stop","Go left","Go right","Slow down"], e:"Agree on a stop signal before starting. Keep the helper in view and stop if you lose sight of them.", r:"§2.2"},
+{q:"Which of these is a correct statement about double clutching?", o:["You release the clutch with the transmission in neutral to let the engine speed match the road speed before shifting","It is only used in automatic transmissions","You should hold the clutch down for at least 10 seconds","It is used only when going downhill"], e:"Double clutching: clutch in, shift to neutral, clutch out, let RPM match the next gear, clutch in, shift, clutch out.", r:"§2.3"},
+{q:"Retarders help slow a vehicle and reduce brake wear. When should retarders be turned off?", o:["When the road is wet, icy, or snow covered","On long downgrades","When the vehicle is fully loaded","In heavy traffic"], e:"Retarders can cause the drive wheels to skid when traction is poor, so turn them off on slippery surfaces.", r:"§2.3"},
+{q:"How far ahead of the vehicle should a driver look while driving?", o:["About 12 to 15 seconds ahead","About 3 to 5 seconds ahead","About 30 seconds ahead","One vehicle length for every 10 mph"], e:"Look 12 to 15 seconds ahead: about a block in the city, about a quarter mile at highway speed.", r:"§2.4"},
+{q:"Objects seen in a convex (curved) mirror appear:", o:["Smaller and farther away than they really are","Larger and closer than they really are","The same as in a flat mirror","Only when they are within 10 feet"], e:"Convex mirrors show a wider area, but objects look smaller and farther away.", r:"§2.4"},
+{q:"When you need to slow down quickly to warn drivers behind you, you should:", o:["Tap the brake pedal a few times to flash your brake lights","Turn on your high beams","Sound the horn repeatedly","Turn on your left turn signal"], e:"Flashing your brake lights warns drivers behind you that you are slowing.", r:"§2.5"},
+{q:"When driving slowly enough to be a hazard to other traffic, such as at 30 mph on a 55 mph highway, you should:", o:["Turn on your four-way emergency flashers","Drive on the shoulder","Wave other drivers around you","Turn on your high beams"], e:"Use four-way flashers to warn others when you must travel well below the speed of traffic.", r:"§2.5"},
+{q:"Should you signal other drivers that it is safe to pass you?", o:["No, never direct traffic; you could cause a crash","Yes, by using the right turn signal","Yes, by flashing your headlights","Yes, but only at night"], e:"Do not signal others to pass. You could be wrong about the road ahead and be blamed for a crash.", r:"§2.5"},
+{q:"Total stopping distance is made up of:", o:["Perception distance, reaction distance, and braking distance","Reaction distance and braking distance only","Braking distance only","Perception distance and following distance"], e:"Perception (about 1¾ seconds) plus reaction (¾ to 1 second) plus braking distance equals total stopping distance.", r:"§2.6"},
+{q:"At 55 mph on dry pavement, the total stopping distance of a commercial vehicle is about:", o:["419 feet, roughly the length of a football field","100 feet","200 feet","800 feet"], e:"At 55 mph: 142 feet perception, 61 feet reaction, 216 feet braking, about 419 feet total, taking about 6 seconds.", r:"§2.6"},
+{q:"If you double your speed from 20 mph to 40 mph, your braking distance will be about:", o:["Four times as long","Twice as long","The same","Three times as long"], e:"Braking distance increases with the square of speed. Doubling speed roughly quadruples braking distance.", r:"§2.6"},
+{q:"Which statement about empty trucks is true?", o:["Empty trucks often need longer stopping distances because they have less traction and the brakes can lock","Empty trucks always stop faster than loaded trucks","Empty trucks have more traction than loaded trucks","Stopping distance does not depend on load"], e:"An empty vehicle has less weight on its tires, giving less traction and making wheel lock-up and skids more likely.", r:"§2.6"},
+{q:"On a wet road, you should reduce your speed by about:", o:["One-third","One-half","Two-thirds","10 mph"], e:"Wet road: reduce speed by about one-third. Packed snow: reduce by one-half or more. Ice: slow to a crawl and stop driving as soon as you safely can.", r:"§2.6"},
+{q:"On packed snow, you should reduce your speed by about:", o:["One-half or more","One-third","One-quarter","5 mph"], e:"Packed snow calls for cutting speed by at least half. On ice, slow to a crawl.", r:"§2.6"},
+{q:"Which of these road surfaces becomes slippery FIRST when temperatures drop?", o:["Bridges and overpasses","Roads through cities","Asphalt roads in the sun","Gravel shoulders"], e:"Bridges freeze before the road because cold air flows above and below them. Shaded areas also stay icy longer.", r:"§2.6"},
+{q:"Black ice is:", o:["A thin layer of ice clear enough that you can see the road through it, making the road look wet","Ice mixed with tar","Ice that forms only on dirt roads","Ice that is easy to see at night"], e:"Black ice looks like a wet road. Suspect it whenever the temperature is near freezing and the road looks wet.", r:"§2.6"},
+{q:"When is the road most slippery after rain begins?", o:["Right after it starts, because water mixes with oil on the road","After it has rained for an hour","When the rain stops","Rain does not make roads slippery"], e:"The first minutes of rain lift oil and dust off the surface, making it very slippery until heavier rain washes it away.", r:"§2.6"},
+{q:"Hydroplaning can occur at speeds as low as:", o:["30 mph","55 mph","45 mph","70 mph"], e:"With enough water, low tire pressure or worn tread, hydroplaning can start around 30 mph. If it happens, release the accelerator and push in the clutch; do not brake.", r:"§2.6"},
+{q:"The best way to handle a curve in a heavy vehicle is to:", o:["Slow to a safe speed before entering the curve, then accelerate slightly through it","Brake hard in the middle of the curve","Enter at the posted speed and brake as needed","Downshift in the middle of the curve"], e:"Braking in a curve can lock the wheels and cause a skid. Slow down before the curve; posted curve speeds are set for cars.", r:"§2.6"},
+{q:"Under 40 mph, how much following distance should you keep for a 40-foot vehicle?", o:["4 seconds","2 seconds","6 seconds","1 second"], e:"Allow one second for every 10 feet of vehicle length at speeds under 40 mph. Add one second above 40 mph.", r:"§2.7"},
+{q:"A 60-foot tractor-trailer traveling at 50 mph should keep a following distance of at least:", o:["7 seconds","6 seconds","5 seconds","3 seconds"], e:"60 feet = 6 seconds under 40 mph. Above 40 mph add 1 second: 7 seconds.", r:"§2.7"},
+{q:"When you are being tailgated, you should:", o:["Increase your following distance and avoid quick changes","Speed up to get away","Tap your brakes to warn the driver","Move to the left lane"], e:"Increase the space in front of you so you can slow gradually and avoid a chain-reaction crash. Do not speed up or brake-check.", r:"§2.7"},
+{q:"Which is true about overhead clearance?", o:["Do not assume posted heights are accurate; repaving or packed snow can reduce clearance","Posted heights are always exact","All highway overpasses are at least 14 feet","Empty trailers are lower than loaded ones"], e:"Clearances change with repaving and snow. Also remember an empty van rides higher than a loaded one.", r:"§2.7"},
+{q:"When making a right turn in a large vehicle that cannot be made without swinging wide, you should:", o:["Turn wide as you complete the turn (button hook), not before you start it","Swing wide to the left before starting the turn","Make the turn from the left lane","Drive over the curb"], e:"Swinging left before the turn invites drivers to pass on your right. Instead, keep the rear close to the curb and swing wide as you finish the turn.", r:"§2.7"},
+{q:"When making a left turn, you should:", o:["Reach the center of the intersection before starting the turn","Start the turn as soon as you enter the intersection","Use the far left turn lane if there are two","Cut the corner to save space"], e:"Wait until you reach the center of the intersection so the trailer does not run over the curb. If there are two left-turn lanes, use the right-hand one.", r:"§2.7"},
+{q:"If there are two left-turn lanes, a large vehicle should use:", o:["The right-hand turn lane","The left-hand turn lane","Either lane","Neither; go straight and turn later"], e:"Using the outside (right) turn lane gives room for the vehicle to swing wide as needed.", r:"§2.7"},
+{q:"At night, your low-beam headlights let you see about:", o:["250 feet ahead","500 feet ahead","100 feet ahead","1,000 feet ahead"], e:"Low beams show about 250 feet; high beams about 350 to 500 feet. Adjust speed so you can stop within the distance you can see.", r:"§2.11"},
+{q:"You should dim your high beams when you are within ______ of an oncoming vehicle or a vehicle you are following.", o:["500 feet","1,000 feet","250 feet","100 feet"], e:"Dim within 500 feet of oncoming or followed vehicles to avoid blinding the other driver.", r:"§2.11"},
+{q:"When blinded by oncoming headlights, you should:", o:["Look toward the right side of the road until the vehicle passes","Flash your high beams at the other driver","Close your eyes briefly","Look directly at the headlights"], e:"Glance to the right edge of the road to keep your bearings without being blinded.", r:"§2.11"},
+{q:"The best advice for driving in fog is:", o:["Do not drive in it if you can avoid it; if you must, slow down and use low beams","Use high beams to see farther","Follow the taillights of the vehicle ahead closely","Drive at normal speed with flashers on"], e:"High beams reflect off fog and reduce visibility. Slow down, use low beams and fog lights, and be ready to stop.", r:"§2.12"},
+{q:"In very hot weather, you should check your tires:", o:["Every two hours or every 100 miles","Once a day","Every 500 miles","Only if a tire pressure light comes on"], e:"Heat builds tire pressure. Inspect tires every two hours or 100 miles when it is hot.", r:"§2.13"},
+{q:"If a tire is too hot to touch, you should:", o:["Stop and let it cool; it may blow out or catch fire","Let some air out to reduce pressure","Pour water on it and keep driving","Drive faster to cool it with airflow"], e:"Never bleed air from a hot tire; the pressure will be too low when it cools. Stop and let it cool.", r:"§2.13"},
+{q:"Before starting down a long, steep downgrade you should:", o:["Shift into a lower gear, usually the same or a lower gear than you would use to climb the hill","Shift into neutral to save fuel","Stay in the highest gear and use the brakes","Turn off the engine retarder"], e:"Choose a low gear before starting down. Using the brakes to slow enough to shift on the grade may cause them to fade.", r:"§2.15"},
+{q:"The correct braking technique on a long downgrade (snub braking) is to:", o:["Apply the brakes firmly until speed drops about 5 mph below your safe speed, release, and repeat","Ride the brakes lightly the entire way down","Apply the brakes only when the grade ends","Pump the brakes rapidly"], e:"Once in the right low gear, snub the brakes: firm application to drop about 5 mph, release, and repeat as speed builds again.", r:"§2.15"},
+{q:"Brake fade is caused by:", o:["Excessive heat from using the brakes too much","Cold weather","Driving in low gear","Low tire pressure"], e:"Overheated brake drums and linings lose stopping power. Downshift and snub brake instead of steady braking on grades.", r:"§2.15"},
+{q:"Escape ramps on mountain downgrades are designed to:", o:["Safely stop runaway vehicles without harming drivers or passengers","Provide a rest area for truckers","Allow trucks to pass slower traffic","Be used only by buses"], e:"Escape ramps use gravel beds or upgrades to stop a runaway. Use one if your brakes fail; do not hesitate.", r:"§2.15"},
+{q:"A typical tractor-trailer unit takes about how long to clear a single railroad track from a stop?", o:["14 seconds","5 seconds","30 seconds","1 minute"], e:"Clearing a single track takes about 14 seconds; a double track takes more than 15 seconds. Make sure you have room before starting across.", r:"§2.16"},
+{q:"When approaching a railroad crossing, you should:", o:["Expect a train at any time, slow down, and never rely only on signals or gates","Speed up to clear the tracks quickly","Shift into a lower gear while on the tracks","Stop on the tracks if the light turns yellow"], e:"Never race a train, never shift on the tracks, and do not start across unless you can clear the far side.", r:"§2.16"},
+{q:"If you must drive off the road to avoid a crash, you should:", o:["Keep one set of wheels on the pavement if possible and avoid braking until your speed drops to about 20 mph","Brake hard immediately","Turn the wheel sharply to leave the road quickly","Accelerate to regain control"], e:"Stay on the road if you can. If you leave it, avoid hard braking, keep wheels on pavement if possible, and return gradually.", r:"§2.17"},
+{q:"In an emergency, stopping is not always the safest thing to do because:", o:["You can usually turn to miss an obstacle more quickly than you can stop","Brakes always fail in emergencies","Turning is required by law","Stopping wears out the tires"], e:"Steering out of trouble is often faster than stopping. Keep both hands on the wheel and do not brake while turning.", r:"§2.17"},
+{q:"If your brakes fail on a level road, you should:", o:["Downshift, pump the brakes if hydraulic, use the parking brake, and look for an escape route","Turn off the engine immediately","Swerve into the oncoming lane","Shift into neutral and coast"], e:"Downshift to slow the vehicle, pump hydraulic brakes, use the parking brake (holding the release so you can let go if wheels lock), and find a safe way off the road.", r:"§2.17"},
+{q:"If a tire blows out, you should:", o:["Hold the steering wheel firmly, stay off the brake until the vehicle has slowed, then brake gently","Brake hard right away","Pull the parking brake","Steer sharply toward the shoulder"], e:"Hard braking after a blowout can cause loss of control. Hold the wheel, let the vehicle slow, then brake gently and pull off.", r:"§2.17"},
+{q:"The major signs of a tire failure are:", o:["A loud bang, a thumping sound, or heavy or fluttering steering","A warning light and a buzzer","Increased fuel economy","A grinding noise from the transmission"], e:"A bang, thumping, or a change in steering feel means stop and check the tires even if the vehicle seems to handle fine.", r:"§2.17"},
+{q:"Most skids are caused by:", o:["Driving too fast for conditions, over-braking, over-steering, or over-acceleration","Under-inflated tires","Heavy loads","Using the retarder"], e:"Skids come from asking the tires for more traction than they have, most often through excessive speed or braking.", r:"§2.18"},
+{q:"To correct a drive-wheel braking skid, you should:", o:["Stop braking, turn quickly in the direction you want to go, and countersteer as the vehicle straightens","Brake harder","Turn away from the skid","Accelerate"], e:"Release the brakes so the wheels roll again, steer toward where you want to go, then countersteer to prevent a skid the other way.", r:"§2.18"},
+{q:"A front-wheel skid, where the vehicle keeps going straight even when you turn, is usually caused by:", o:["Driving too fast for conditions","Braking too hard","A trailer that is too heavy","Turning the wheel too slowly"], e:"Front-wheel skids are usually from excess speed, though cargo loaded so the front axle is too light can contribute. Let the vehicle slow; do not brake hard.", r:"§2.18"},
+{q:"On a vehicle with antilock brakes (ABS), in an emergency stop you should:", o:["Brake as you always have, keeping steady pressure; ABS keeps the wheels from locking","Pump the brakes rapidly","Use only the parking brake","Release the brakes as soon as you feel them pulse"], e:"ABS lets you brake hard and still steer. It does not necessarily shorten stopping distance. Do not pump the brakes.", r:"§2.18"},
+{q:"If you are in a crash and not seriously hurt, your first priority is to:", o:["Protect the area to prevent another crash","Exchange insurance information","Move the injured to safety","Call your dispatcher"], e:"Protect the scene first, then notify authorities, then care for the injured without moving them unless necessary.", r:"§2.19"},
+{q:"If an engine fire starts, you should:", o:["Turn off the engine as soon as you can and avoid opening the hood","Open the hood to let heat out","Keep driving to a service station","Pour water on the engine"], e:"Shut off the engine to stop the fuel supply. Do not open the hood; shoot the extinguisher through louvers, the radiator or from under the vehicle.", r:"§2.20"},
+{q:"A fire in a cargo van should be fought by:", o:["Keeping the doors shut, especially if the cargo contains hazardous materials","Opening the doors to let smoke out","Spraying water into the trailer","Driving to the nearest fire station"], e:"Opening the doors feeds the fire oxygen. Keep them closed and call for help.", r:"§2.20"},
+{q:"Which type of fire extinguisher should be used on a gasoline or electrical fire?", o:["A B:C rated extinguisher","Water","An A-rated extinguisher only","Sand"], e:"Class B covers flammable liquids, Class C covers electrical fires. Never use water on either.", r:"§2.20"},
+{q:"When using a fire extinguisher, you should aim at:", o:["The base of the fire, staying upwind","The top of the flames","The smoke","The center of the flames from downwind"], e:"Aim at the base of the fire and stay as far away as the extinguisher allows, with the wind at your back.", r:"§2.20"},
+{q:"Which of these has the same amount of alcohol?", o:["A 12-ounce beer, a 5-ounce glass of wine, and a 1½-ounce shot of liquor","Two beers and one glass of wine","A 12-ounce beer and a 12-ounce glass of wine","A shot of liquor and two beers"], e:"Each standard drink has about the same amount of alcohol regardless of type.", r:"§2.21"},
+{q:"The only thing that can sober a person up is:", o:["Time","Black coffee","A cold shower","Fresh air"], e:"The body removes about one drink per hour. Nothing speeds this up.", r:"§2.21"},
+{q:"Alcohol affects which of the following first?", o:["Judgment and self-control","Muscle coordination","Vision","Reaction time"], e:"Alcohol impairs judgment first, which is why drivers who have been drinking believe they are fine.", r:"§2.21"},
+{q:"You may drive a CMV while taking a prescription medication if:", o:["A doctor has told you it will not affect your ability to drive safely","It was prescribed within the last 30 days","You feel fine","It is not a narcotic"], e:"Prescription drugs are allowed only when a doctor confirms they will not impair safe driving. Illegal drugs are always prohibited.", r:"§2.22"},
+{q:"Which is the ONLY way to overcome fatigue?", o:["Sleep","Coffee and energy drinks","Loud music and fresh air","Eating a large meal"], e:"Sleep is the only cure. Most adults need 7 to 8 hours, and alertness is lowest between midnight and 6 a.m.", r:"§2.23"},
+{q:"Hazardous materials placards are:", o:["Diamond-shaped signs placed on all four sides of the vehicle","Round signs placed on the front and rear","Square signs placed on the driver's door","Triangular signs placed on the trailer roof"], e:"Placards are diamond-shaped warnings on the front, rear and both sides so responders can identify the hazard.", r:"§2.24"},
+{q:"To drive a vehicle that requires hazardous materials placards, you must:", o:["Have a hazardous materials (H) endorsement on your CDL","Have a tanker endorsement only","Be at least 18 years old","Hold a Class A license"], e:"Placarded loads require the H endorsement, which involves a knowledge test and a TSA security threat assessment.", r:"§2.24"},
+{q:"Who is responsible for inspecting cargo and making sure it is properly secured?", o:["The driver, even if someone else loaded it","The shipper only","The loading dock supervisor","The motor carrier's safety department"], e:"The driver is responsible for recognizing overloads and poorly balanced or secured cargo, regardless of who loaded it.", r:"§3.1"},
+{q:"After starting a trip, you must inspect your cargo securement within the first:", o:["50 miles","150 miles","3 hours","25 miles"], e:"Check cargo within 50 miles, then every 150 miles or 3 hours and after every break.", r:"§3.1"},
+{q:"Cargo tie-downs should be used at least once for every ______ of cargo, with a minimum of ______ tie-downs regardless of length.", o:["10 feet; two","20 feet; two","10 feet; four","5 feet; one"], e:"One tie-down per 10 feet of cargo, and never fewer than two, no matter how short the load.", r:"§3.3"},
+{q:"The combined working load limit of all tie-downs must be at least:", o:["One-half the weight of the cargo","The full weight of the cargo","One-fourth the weight of the cargo","Twice the weight of the cargo"], e:"The aggregate working load limit of the securement system must be at least 50 percent of the cargo weight.", r:"§3.3"},
+{q:"Header boards (headache racks) are used to:", o:["Protect the driver from cargo shifting forward in a crash or sudden stop","Hold the trailer doors open","Keep cargo from sliding off the rear","Support the trailer when uncoupled"], e:"Front-end header boards keep cargo from crushing the cab in a sudden stop.", r:"§3.3"},
+{q:"A high center of gravity in a load means:", o:["The vehicle is more likely to roll over, especially in curves","The vehicle will stop more quickly","The load is easier to secure","Steering will be lighter"], e:"Keep heavy cargo low and evenly distributed to lower the center of gravity and reduce rollover risk.", r:"§3.2"},
+{q:"Which of the following is true about liquid cargo in tanks?", o:["You must leave room (outage) for the liquid to expand as it warms","Tanks should always be filled completely","Sloshing has no effect on handling","Baffles make the tank harder to drive"], e:"Liquids expand with heat. Never load a tank totally full; allow outage. Surge from liquid movement affects handling.", r:"§3.5"},
+{q:"Which loads have a high center of gravity and require extra caution in curves?", o:["Dry bulk tanks and hanging meat","Flatbed loads of steel plates","Cars on a car carrier","Bags of cement loaded on the floor"], e:"Dry bulk (powders), hanging meat, and liquids all shift and carry weight high, so take curves and ramps slowly.", r:"§3.5"},
+{q:"Oversized loads:", o:["Require special transit permits and may be limited to certain times, routes, and escorts","May be moved anytime without a permit","Never require flags or lights","Can be hauled by any CDL holder without restrictions"], e:"Over-length, over-width or over-weight loads need permits, often with time and route limits, special signs, flags, lights, and escort vehicles.", r:"§3.5"},
+{q:"Too much weight on the steering axle can cause:", o:["Hard steering and damage to the steering axle and tires","Poor traction on the drive wheels","The trailer to swing","Improved braking"], e:"Overloading the front axle makes steering hard and damages components. Too little weight on drive axles hurts traction.", r:"§3.2"},
+{q:"Covering cargo is important because it:", o:["Protects people from spilled cargo and protects the cargo from weather","Improves fuel economy","Is required on all loads over 10,000 pounds","Keeps the load lighter"], e:"Many states, including Texas, require covering loads such as loose material. Covers also protect the cargo itself.", r:"§3.3"},
+{q:"What does 'gross combination weight rating' (GCWR) mean?", o:["The maximum GCW specified by the manufacturer for a specific combination of vehicles plus its load","The actual weight of the truck alone","The weight of the cargo only","The weight on the tires"], e:"GCWR is the manufacturer's maximum loaded weight for the combination. GVWR applies to a single vehicle.", r:"§3.2"},
+{q:"When driving at night, you should adjust your speed so you can:", o:["Stop within the distance you can see ahead with your headlights","Match the speed of traffic no matter what","Overdrive your headlights by 10 mph","See the next exit sign"], e:"Overdriving your headlights means you cannot stop in time for a hazard that appears at the edge of your light.", r:"§2.11"},
+{q:"When stopped on the side of the road at night, you should:", o:["Turn on your four-way flashers and put out warning devices within 10 minutes","Turn off all lights to save the battery","Leave only the parking lights on","Use your high beams so you are seen"], e:"Flashers plus reflective triangles warn approaching traffic. Placing the triangles is required within 10 minutes.", r:"§2.5"},
+{q:"Which of these is a sign of a distracted or impaired driver ahead?", o:["Weaving, drifting, or driving at erratic speeds","Using turn signals early","Keeping a steady following distance","Driving at the speed limit"], e:"Weaving, sudden speed changes and late reactions are clues to stay well back and give the driver room.", r:"§2.8"},
+{q:"Whenever you leave your vehicle, you should:", o:["Apply the parking brake and, if there are no spring brakes, chock the wheels","Leave the engine running so it stays warm","Leave it in neutral with the parking brake off","Only turn off the headlights"], e:"Never leave a vehicle unattended without setting the parking brake or chocking the wheels.", r:"§2.2"},
+{q:"When driving in a work zone you should:", o:["Slow down, watch for workers and equipment, and expect sudden stops","Maintain the posted highway speed","Use the shoulder to pass slower vehicles","Turn on your high beams"], e:"Speeding in work zones is a leading cause of crashes there. Reduce speed and stay alert.", r:"§2.8"},
+{q:"A driver whose vehicle has been stopped on the shoulder and who is placing warning devices should:", o:["Hold the triangles between themselves and oncoming traffic so drivers see them","Run to place the devices as fast as possible","Place the devices only after dark","Ask a passing motorist to place them"], e:"Carrying the reflective triangle toward traffic makes you visible while you walk to place it.", r:"§2.5"},
+{q:"What is the proper way to use a helper when backing?", o:["Have the helper stand near the back of the vehicle where you can see them, and stop if you lose sight of them","Have the helper sit in the passenger seat","Have the helper stand directly behind the vehicle","Ask the helper to shout directions from inside the building"], e:"Use a helper positioned where you can see them, agree on hand signals, and stop immediately if they disappear from view.", r:"§2.2"}
+],
+
+/* ------------------------------------------------------------------------
+   AIR BRAKES (Handbook Section 5)  25 questions, 20 to pass
+   ------------------------------------------------------------------------ */
+ab: [
+{q:"The air compressor governor controls:", o:["When the compressor pumps air into the storage tanks","The pressure at which the safety valve opens","The speed of the engine","The brake pedal travel"], e:"The governor stops pumping at cut-out (around 125 psi) and starts again at cut-in (around 100 psi).", r:"§5.1"},
+{q:"At about what pressure does the governor stop the compressor from pumping air (cut-out)?", o:["125 psi","100 psi","60 psi","150 psi"], e:"Cut-out is about 125 psi. Cut-in, when the compressor starts pumping again, is about 100 psi.", r:"§5.1"},
+{q:"Air storage tanks must be drained regularly because:", o:["Water and compressor oil collect in them and can freeze in cold weather, causing brake failure","They lose pressure over time","The safety valve requires it","Oil improves brake performance"], e:"Draining the tanks daily removes water and oil. Automatic drains help but should still be checked.", r:"§5.1"},
+{q:"The safety relief valve in an air brake system opens at about:", o:["150 psi","125 psi","100 psi","60 psi"], e:"If pressure reaches about 150 psi the safety valve releases air. If it opens, something is wrong and should be fixed by a mechanic.", r:"§5.1"},
+{q:"If the safety valve releases air, this means:", o:["Something is wrong and the vehicle should be checked by a mechanic","The brakes are working properly","The tanks are empty","The governor is set correctly"], e:"The safety valve should not normally open. It releasing means pressure is too high, usually a governor problem.", r:"§5.1"},
+{q:"The alcohol evaporator on an air brake system:", o:["Puts alcohol into the system to help prevent ice from forming in the valves and lines in cold weather","Removes moisture from the brake linings","Cools the compressor","Lubricates the slack adjusters"], e:"Alcohol evaporators reduce icing in cold weather. Check and fill the alcohol level daily during cold weather.", r:"§5.1"},
+{q:"Pressing the brake pedal harder:", o:["Applies more air pressure to the brakes","Uses less air from the tanks","Turns on the parking brakes","Releases the spring brakes"], e:"The harder you press, the more pressure is applied. Releasing lets that air out, so pumping the pedal wastes air.", r:"§5.1"},
+{q:"The most common type of foundation brake found on heavy vehicles is the:", o:["S-cam drum brake","Disc brake","Wedge brake","Hydraulic brake"], e:"S-cam brakes are the most common. Wedge and disc brakes are also used.", r:"§5.1"},
+{q:"The supply pressure gauge shows:", o:["How much air pressure is in the air tanks","How much air pressure is being applied to the brakes","Engine oil pressure","Tire pressure"], e:"The supply gauge shows tank pressure. The application pressure gauge shows how much pressure you are applying to the brakes.", r:"§5.1"},
+{q:"The low air pressure warning signal must come on before pressure drops below:", o:["60 psi","100 psi","45 psi","20 psi"], e:"The warning light, buzzer, or wig-wag activates before the system drops below 60 psi (some older vehicles use a higher setting).", r:"§5.1"},
+{q:"A wig-wag is a type of low air pressure warning that:", o:["Drops a mechanical arm into your view when pressure falls below the set level","Sounds a horn when the parking brake is set","Flashes the tail lights","Locks the brake pedal"], e:"The wig-wag arm drops into view when pressure is low and rises out of view when pressure is adequate.", r:"§5.1"},
+{q:"If the low air pressure warning comes on while you are driving, you should:", o:["Stop and safely park as soon as possible; the spring brakes may soon apply","Continue to the next truck stop","Pump the brakes to build pressure","Turn off the engine to conserve air"], e:"Without air the spring brakes will apply automatically. Stop safely before that happens.", r:"§5.3"},
+{q:"Spring brakes will fully apply when air pressure drops to about:", o:["20 to 45 psi","60 psi","80 psi","100 psi"], e:"Spring brakes are held back by air pressure. When it falls to 20-45 psi, the springs apply the brakes.", r:"§5.1"},
+{q:"The parking brake control in an air-braked truck is usually a:", o:["Yellow, diamond-shaped knob that you pull out to apply","Red, eight-sided knob","Blue lever on the steering column","Green button on the dash"], e:"The yellow diamond knob is the parking brake. The red eight-sided knob is the trailer air supply on combination vehicles.", r:"§5.1"},
+{q:"Why should you not use the brake pedal while the spring brakes are applied?", o:["The combined force of air pressure and springs can damage the brakes","It will release the spring brakes","It will drain the air tanks instantly","It will overheat the compressor"], e:"Applying service brakes on top of spring brakes can damage the brake mechanism. Most systems have a modulating valve to prevent this.", r:"§5.1"},
+{q:"Modern vehicles with dual air brake systems have:", o:["A primary and a secondary system, each with its own tanks, hoses and lines","Two brake pedals","Two compressors","Separate systems for the front and rear axles only"], e:"Dual systems provide a backup. If one fails, the other can still stop the vehicle, though stopping distance increases.", r:"§5.2"},
+{q:"Before driving a vehicle with a dual air system, you should wait until:", o:["The pressure in both systems builds to at least 100 psi","The primary gauge reads 60 psi","The warning light turns on","Five minutes have passed"], e:"Allow time for both the primary and secondary systems to reach at least 100 psi before driving.", r:"§5.2"},
+{q:"In a dual air system, the compressor should build pressure from 85 to 100 psi within:", o:["45 seconds","3 minutes","10 seconds","5 minutes"], e:"Air pressure build-up test: 85 to 100 psi within 45 seconds in a dual system. Single systems typically 50 to 90 psi within 3 minutes.", r:"§5.3"},
+{q:"When testing air leakage with the engine off, the parking brake released, and the brakes not applied, the loss rate for a single vehicle should be less than:", o:["2 psi in one minute","3 psi in one minute","4 psi in one minute","1 psi in one minute"], e:"Static leakage: less than 2 psi per minute for a single vehicle, less than 3 psi per minute for a combination.", r:"§5.3"},
+{q:"With the brake pedal fully applied (90 psi or more), the air leakage rate on a single vehicle should be less than:", o:["3 psi in one minute","2 psi in one minute","4 psi in one minute","5 psi in one minute"], e:"Applied leakage: less than 3 psi per minute for a single vehicle, less than 4 psi per minute for combination vehicles.", r:"§5.3"},
+{q:"To check the low pressure warning signal, you should:", o:["With the engine off and key on, pump the brake pedal to reduce pressure; the warning should activate before pressure drops below 60 psi","Rev the engine and watch the gauge climb","Pull the parking brake knob while driving","Disconnect the trailer air lines"], e:"Fan the brakes with the key on to lower pressure and confirm the warning comes on before 60 psi.", r:"§5.3"},
+{q:"To check that the spring brakes come on automatically, you should:", o:["Chock the wheels, release the parking brake, and pump the brake pedal until the parking brake knob pops out, which should occur between 20 and 45 psi","Drive at 5 mph and pull the parking brake","Rev the engine until the safety valve opens","Turn off the engine and wait five minutes"], e:"Pumping the pedal lowers pressure; the parking brake valve should pop out (spring brakes apply) at 20-45 psi.", r:"§5.3"},
+{q:"To check slack adjusters on S-cam brakes, you should:", o:["Park on level ground, chock the wheels, release the parking brakes, and pull hard on each slack adjuster; it should move no more than about one inch","Measure the brake drum temperature","Look for rust on the push rod","Apply the parking brake and pull on the drum"], e:"More than about one inch of movement where the push rod attaches means adjustment is needed.", r:"§5.3"},
+{q:"Brake linings should not be:", o:["Thinner than ¼ inch, loose, or soaked with oil or grease","Thicker than ½ inch","Made of metal","Painted"], e:"Linings thinner than one-fourth inch, loose, or contaminated with oil or grease are unsafe.", r:"§5.3"},
+{q:"Cracks in a brake drum must not be longer than:", o:["One-half the width of the friction area","One inch","One-fourth inch","The full width of the drum"], e:"Cracks longer than half the friction surface width, or any mechanical defects, mean the drum must be replaced.", r:"§5.3"},
+{q:"Air brakes take longer to stop than hydraulic brakes because:", o:["Air takes time to flow through the lines to the brakes (brake lag)","Air is heavier than brake fluid","The brake pedal is farther from the driver","Air brakes have smaller drums"], e:"Brake lag adds about one-half second, roughly 32 feet at 55 mph, to total stopping distance.", r:"§5.4"},
+{q:"Total stopping distance for a vehicle with air brakes at 55 mph on dry pavement is about:", o:["450 feet","300 feet","200 feet","600 feet"], e:"Add brake lag (32 feet) to the 419 feet needed by a hydraulic-braked vehicle: about 450 feet.", r:"§5.4"},
+{q:"Which method describes controlled braking?", o:["Applying the brakes as hard as you can without locking the wheels","Applying the brakes until the wheels lock, then releasing","Pumping the brakes rapidly","Using only the parking brake"], e:"Controlled braking means firm pressure just short of lock-up, with small steering corrections only.", r:"§5.4"},
+{q:"Stab braking means:", o:["Fully applying the brakes, releasing when the wheels lock, and reapplying as soon as they start rolling again","Lightly tapping the brakes","Steady pressure until stopped","Applying the parking brake in short bursts"], e:"Stab braking: full application, release when wheels lock, reapply when they roll again (about one second later).", r:"§5.4"},
+{q:"On a long, steep downgrade, you should rely on:", o:["A low gear and snub braking, using the brakes only to supplement the engine's braking effect","The service brakes alone","The parking brake","Neutral gear and light braking"], e:"Select a low gear before the grade and snub the brakes: firm application to drop 5 mph below safe speed, release, repeat.", r:"§5.4"},
+{q:"Brake fade on a downgrade is caused by:", o:["Excessive heat from continuous braking","Cold brake drums","Moisture in the air lines","Low air pressure"], e:"Repeated or continuous braking builds heat and reduces the brakes' stopping power. Use a low gear to avoid it.", r:"§5.4"},
+{q:"If your brakes fail on a downgrade, you should:", o:["Use an escape ramp if available, or steer toward an open field or uphill slope","Shift to neutral to reduce engine wear","Stay on the highway until the grade ends","Apply the trailer hand brake only"], e:"Escape ramps are made to stop a runaway. Use one immediately; do not wait to see if the brakes recover.", r:"§5.4"},
+{q:"The antilock braking system (ABS) on a truck:", o:["Helps you keep the vehicle under control during hard braking by keeping the wheels from locking","Shortens stopping distance in every situation","Replaces normal brakes","Works only above 40 mph"], e:"ABS prevents wheel lock-up so you can steer. It does not necessarily stop you faster. Brake normally.", r:"§5.1"},
+{q:"The ABS malfunction lamp on the dash is:", o:["Yellow","Red","Green","Blue"], e:"The yellow ABS lamp lights briefly at start-up and should go out. If it stays on, the ABS is not working, but normal brakes still work.", r:"§5.1"},
+{q:"Which vehicles are required to have antilock brakes?", o:["Tractors built on or after March 1, 1997, and other air-braked trucks, buses and trailers built on or after March 1, 1998","All vehicles built after 1980","Only vehicles carrying hazardous materials","Only buses"], e:"ABS has been required on air-braked tractors since March 1, 1997, and on other air-braked vehicles since March 1, 1998.", r:"§5.1"},
+{q:"If the ABS light stays on while driving, you should:", o:["Continue driving normally; the regular brakes still work, but have the ABS checked","Stop immediately because the brakes have failed","Pump the brakes to reset it","Turn the ignition off and on"], e:"ABS failure does not disable the service brakes. Drive normally and get the system repaired.", r:"§5.1"},
+{q:"The front brake limiting valve found on some older vehicles:", o:["Should be left in the 'normal' position, because tests show front brakes still work well on slippery roads","Should be set to 'slippery' whenever it rains","Cuts front braking to zero","Increases front braking force"], e:"Front brake limiting valves reduce front braking by half when set to slippery. Studies show this is unnecessary, so keep them in normal.", r:"§5.1"},
+{q:"To test the parking brake in an air-brake vehicle, you should:", o:["Set the parking brake, put the vehicle in low gear, and gently try to move forward","Drive at 10 mph and pull the parking brake","Watch the pressure gauge while the parking brake is set","Push the knob in and roll downhill"], e:"The vehicle should not move against the parking brake in low gear.", r:"§5.3"},
+{q:"In the walk-around inspection, the air compressor drive belt (if belt driven) should be checked for:", o:["Proper tightness and condition","Color","Length","Manufacturer's label"], e:"A slipping or worn compressor belt can lead to loss of air pressure.", r:"§5.3"},
+{q:"If air pressure is not building fast enough, you should:", o:["Not drive; get the problem fixed because you could lose braking","Drive slowly to the shop","Pump the brake pedal","Turn off the engine and restart it"], e:"Slow build-up means the compressor or governor is failing. Do not drive until it is repaired.", r:"§5.3"},
+{q:"Why should you avoid fanning (repeatedly applying and releasing) the air brakes?", o:["Each application uses air, and pressure can drop low enough that the brakes will not work well","It makes the air tanks fill too quickly","It overheats the compressor","It resets the governor"], e:"Fanning the brakes releases air with each stroke. Compressed air can be used up faster than the compressor replaces it.", r:"§5.4"},
+{q:"When the air pressure in the tanks is low, the brakes will:", o:["Not work properly because there is not enough pressure to apply them, and spring brakes may lock the wheels","Work harder than usual","Work normally","Automatically switch to hydraulic"], e:"Low pressure means weak service brakes and, below 20-45 psi, automatic application of the spring brakes.", r:"§5.1"},
+{q:"The brake pedal in an air brake system is also called the:", o:["Foot valve or treadle valve","Governor","Modulating valve","Trolley valve"], e:"The foot valve or treadle valve controls how much air is applied to the brake chambers.", r:"§5.1"},
+{q:"Which system component keeps the air pressure from dropping in the tractor when the trailer breaks away?", o:["The tractor protection valve","The governor","The safety valve","The alcohol evaporator"], e:"The tractor protection valve closes when trailer pressure drops, keeping air in the tractor for its own brakes.", r:"§5.1"},
+{q:"Air tanks on most vehicles have:", o:["A manual drain valve at the bottom that should be opened daily, or an automatic drain","No drain","A drain only on the primary tank","A drain that should be opened only monthly"], e:"Drain the tanks at the end of each day. Automatic drains still need to be checked.", r:"§5.1"},
+{q:"If your vehicle has a Z restriction on the CDL, it means:", o:["You may not drive a vehicle with full air brakes (you tested in a vehicle with air-over-hydraulic brakes)","You may not drive a vehicle with any air brakes","You may drive only automatic transmissions","You may not drive interstate"], e:"Z: no full air brake CMV. L: no air brake equipped CMV at all.", r:"§5"},
+{q:"When you use the brake pedal in an air brake system, the stop light switch:", o:["Turns on the brake lights when air pressure is applied","Sets the parking brake","Shuts off the compressor","Opens the safety valve"], e:"The stop light switch is an electric switch activated by air pressure when the brakes are applied.", r:"§5.1"},
+{q:"When should you drain the air tanks on a vehicle with manual drains?", o:["At the end of each day of driving","Once a week","Once a month","Only in winter"], e:"Daily draining removes water and oil that accumulate in the tanks.", r:"§5.1"},
+{q:"On a vehicle with an air-brake system, what should you do if you find the air pressure will not rise above 60 psi?", o:["Do not drive; have the system checked","Drive normally and keep an eye on the gauge","Drive only in low gear","Release the parking brake and wait"], e:"The vehicle needs at least 100 psi in both systems before it can be driven safely.", r:"§5.3"},
+{q:"Air brake systems are actually three braking systems combined. They are:", o:["The service brake, the parking brake, and the emergency brake systems","The front, rear, and trailer brake systems","The primary, secondary, and hydraulic systems","The foot brake, hand brake, and retarder"], e:"Service brakes apply when you press the pedal; parking brakes when you pull the knob; emergency brakes use the parking brake parts to stop the vehicle in a failure.", r:"§5.1"},
+{q:"Some vehicles have a separate air tank used to release the spring brakes if the main system fails. This tank:", o:["Can be used to release the spring brakes so you can move the vehicle to safety","Is the alcohol evaporator","Powers the ABS","Supplies the trailer service line"], e:"An emergency spring brake release tank lets you release spring brakes to move the vehicle when normal pressure is lost.", r:"§5.1"}
+],
+
+/* ------------------------------------------------------------------------
+   COMBINATION VEHICLES (Handbook Section 6)  20 questions, 16 to pass
+   ------------------------------------------------------------------------ */
+cv: [
+{q:"A fully loaded tractor-trailer is how many times more likely to roll over in a crash than an empty one?", o:["10 times","2 times","5 times","20 times"], e:"Loaded rigs are ten times more likely to roll over. Keep cargo low and centered and take curves slowly.", r:"§6.1"},
+{q:"To prevent a trailer rollover, the most important things are to:", o:["Keep the cargo as close to the ground as possible and go slowly around turns","Use the trailer hand brake in curves","Keep the tractor in a high gear","Load heavy cargo on one side of the trailer"], e:"A low center of gravity and slow speed in curves are the main defenses against rollover.", r:"§6.1"},
+{q:"'Rearward amplification' (the crack-the-whip effect) is greatest in:", o:["Triples","Bobtail tractors","Single tractor-trailers with a 45-foot trailer","Straight trucks"], e:"The more trailers, the greater the amplification. Triples can experience 3.5 times the swing of the tractor in a quick lane change.", r:"§6.1"},
+{q:"To avoid the crack-the-whip effect, you should:", o:["Steer gently and avoid sudden lane changes","Brake hard before every lane change","Speed up during lane changes","Use the trailer hand brake"], e:"Sudden steering movements are amplified at the rear trailer and can tip it over.", r:"§6.1"},
+{q:"A bobtail tractor (no trailer attached):", o:["Takes longer to stop than a tractor-trailer loaded to maximum weight","Stops faster than a loaded tractor-trailer","Has more braking traction","Cannot skid"], e:"Bobtails are light in the rear and brake poorly. Drive with extra care and allow more stopping distance.", r:"§6.1"},
+{q:"A trailer jackknife is most often caused by:", o:["Trailer wheels locking up under hard braking, especially when the trailer is empty or lightly loaded","Turning the steering wheel too far","Driving in a low gear","The tractor protection valve closing"], e:"When trailer wheels lock, the trailer swings around. It is more likely with a light load.", r:"§6.1"},
+{q:"If the trailer starts to jackknife, you should:", o:["Release the brakes to get traction back on the trailer wheels","Apply the trailer hand brake","Brake harder","Accelerate"], e:"Releasing the brakes lets the trailer wheels roll again and straightens the rig. Do not use the trailer hand brake.", r:"§6.1"},
+{q:"When backing a trailer, you should turn the top of the steering wheel:", o:["In the opposite direction from the way you want the trailer to go, then turn the other way to follow it","In the same direction you want the trailer to go","Only to the left","Only to the right"], e:"Backing a trailer works opposite to backing a straight truck. Once the trailer starts to turn, turn the wheel the other way to follow it.", r:"§6.4"},
+{q:"When backing a combination vehicle, you should:", o:["Back slowly, use both mirrors, and pull forward to reposition whenever needed","Back quickly to keep the trailer straight","Rely only on the passenger-side mirror","Never pull forward once you start backing"], e:"Slow speed lets you correct drift. Pulling up to reposition is better than a bad angle.", r:"§6.4"},
+{q:"Off-tracking means:", o:["The rear wheels of a trailer follow a different, shorter path than the front wheels in a turn","The trailer skids sideways","The tractor pulls to one side","The trailer bounces on rough roads"], e:"The longer the vehicle, the more the rear wheels cut inside the path of the front wheels. Turn wide enough to keep the trailer off the curb.", r:"§6.1"},
+{q:"The trailer hand valve (trolley valve) should be used:", o:["Only to test the trailer brakes; never for parking and never in normal driving","To slow the rig on downgrades","To park the trailer","To correct a skid"], e:"Using the hand valve while driving can lock the trailer wheels and cause a skid. It cannot hold the trailer for parking because air can leak off.", r:"§6.2"},
+{q:"The tractor protection valve:", o:["Keeps air in the tractor's brake system if the trailer breaks away or develops a bad leak","Supplies air to the trailer brakes","Controls the spring brakes on the tractor","Is the red eight-sided knob"], e:"The tractor protection valve closes automatically if trailer air pressure drops to 20-45 psi, protecting the tractor's air supply.", r:"§6.2"},
+{q:"The trailer air supply control (red, eight-sided knob) is used to:", o:["Supply air to the trailer; pulling it out shuts the air off and puts on the trailer emergency brakes","Apply the tractor parking brake","Test the trailer service brakes","Release the fifth-wheel locking jaws"], e:"Push it in to supply the trailer with air. Pull it out (or it pops out automatically at 20-45 psi) to apply the trailer emergency brakes.", r:"§6.2"},
+{q:"The emergency air line (supply line) on a combination vehicle is usually colored:", o:["Red","Blue","Green","Yellow"], e:"Red is the emergency (supply) line; blue is the service line.", r:"§6.2"},
+{q:"The service air line on a combination vehicle is usually colored:", o:["Blue","Red","Black","White"], e:"The blue service line carries air controlled by the foot brake or trailer hand valve to the trailer brakes.", r:"§6.2"},
+{q:"The emergency air line has two purposes. They are to:", o:["Supply air to the trailer air tanks and control the trailer emergency brakes","Apply the service brakes and light the brake lights","Cool the trailer brakes and supply the ABS","Charge the tractor tanks and release the fifth wheel"], e:"Loss of pressure in the emergency line applies the trailer emergency brakes and closes the tractor protection valve.", r:"§6.2"},
+{q:"If the emergency line loses pressure while you are driving:", o:["The trailer emergency brakes will come on","The tractor will lose all braking","Nothing happens until you stop","The service brakes will lock"], e:"Loss of emergency line pressure means the trailer emergency brakes apply automatically.", r:"§6.2"},
+{q:"Glad hands are:", o:["Coupling devices used to connect the service and emergency air lines from the tractor to the trailer","Locking jaws on the fifth wheel","Hooks for the electrical cable","Safety chains"], e:"Glad hands are the couplers on the air hoses. Check that the seals are in good condition and the lines are not crossed.", r:"§6.2"},
+{q:"If you cross the air lines (emergency to service) on a trailer that has spring brakes:", o:["You will not be able to release the trailer spring brakes and could not move the trailer","The trailer will have no brakes but you can still drive","The service brakes will apply immediately","Nothing will happen"], e:"Crossed lines send supply air to the service line, so the trailer tanks never charge and the spring brakes stay applied. On older trailers without spring brakes you could drive off with no trailer brakes at all.", r:"§6.2"},
+{q:"Why should you use dummy couplers (dead-end couplers) when the air lines are not connected to a trailer?", o:["To keep water and dirt out of the couplers and lines","To hold the air pressure in the tractor","To signal other drivers that you are bobtailing","To keep the lines from freezing"], e:"Dummy couplers protect the glad hands. If none are available, the couplers can sometimes be locked together.", r:"§6.2"},
+{q:"Shut-off valves (cut-out cocks) at the rear of trailers must be:", o:["Open on all trailers except the last one, where they must be closed","Closed on every trailer","Open on every trailer","Open only on the last trailer"], e:"Air must flow through to the next trailer, so valves are open between units and closed on the back of the last trailer.", r:"§6.2"},
+{q:"Some older trailers do not have spring brakes. If the air supply in the trailer air tank of such a trailer leaks away:", o:["There will be no emergency brakes on the trailer","The spring brakes will hold the trailer","The tractor brakes will apply","The trailer will brake harder"], e:"Trailers without spring brakes rely on stored air for emergency braking. If it leaks away, there is nothing left to stop the trailer.", r:"§6.2"},
+{q:"Before backing under a trailer to couple, the trailer should be positioned:", o:["So it is slightly lower than the fifth wheel, and raised slightly when the tractor backs under it","Higher than the fifth wheel","Exactly level with the fifth wheel","At any height as long as the wheels are chocked"], e:"If the trailer is too low the tractor may strike and damage the nose; too high and it may not couple correctly.", r:"§6.5"},
+{q:"When coupling, you should back the tractor under the trailer:", o:["Slowly, straight in line with the trailer, until you hear the fifth wheel lock","At an angle to guide the kingpin in","Quickly so the jaws lock firmly","With the trailer brakes released"], e:"Never back under at an angle; it can push the trailer sideways and break the landing gear.", r:"§6.5"},
+{q:"After coupling, how do you confirm the tractor and trailer are locked together?", o:["Pull the tractor gently forward while the trailer brakes are locked (tug test), then inspect that there is no gap between the upper and lower fifth wheel","Sound the horn and listen for an echo","Drive around the block","Push the trailer air supply in and out"], e:"Do the tug test with trailer brakes locked, then get out and inspect: no space between fifth wheel plates, locking jaws closed around the kingpin, release arm in the locked position.", r:"§6.5"},
+{q:"When inspecting the fifth wheel coupling, there should be:", o:["No space between the upper and lower fifth wheel","About one inch of space between the plates","A visible gap so grease can circulate","Space only on the driver's side"], e:"Any gap means the trailer is not seated on the fifth wheel and could come loose.", r:"§6.5"},
+{q:"The locking jaws of the fifth wheel should be closed around:", o:["The shank of the kingpin","The head of the kingpin","The apron","The landing gear"], e:"Jaws must close around the shank, not the head. Check with a flashlight if necessary.", r:"§6.5"},
+{q:"When coupling, you should connect the air lines and supply air to the trailer:", o:["Before backing all the way under the trailer, so the trailer brakes are locked when you couple","After the tug test","Only after raising the landing gear","Never; the trailer supplies its own air"], e:"Connecting the lines and charging the trailer first (or making sure trailer brakes are set) keeps the trailer from moving while you back under it.", r:"§6.5"},
+{q:"After coupling and raising the landing gear, you should:", o:["Make sure the landing gear is fully raised and the crank handle is secured","Leave the landing gear slightly down as a safety measure","Remove the safety latch on the fifth wheel","Disconnect the electrical cable"], e:"Fully raise the landing gear, secure the crank in its bracket, and check clearance between the tractor frame and landing gear.", r:"§6.5"},
+{q:"When uncoupling, why should you lower the landing gear only until it makes firm contact with the ground?", o:["So the trailer's weight is not lifted off the fifth wheel, which makes it easier to unlock","So the trailer tilts forward","So you can skip chocking the wheels","So the kingpin slides out easily"], e:"On hard ground, lower the landing gear to firm contact. On soft ground, turn the crank a few more times to lift some weight off the tractor.", r:"§6.6"},
+{q:"After releasing the fifth wheel latch when uncoupling, you should pull the tractor:", o:["Partially clear, until the fifth wheel comes out from under the trailer but the tractor frame is still under it","Completely clear immediately","Forward at least 100 feet","Backward slightly"], e:"Pulling partially clear keeps the trailer from falling if the landing gear collapses. Secure the tractor and check the trailer supports before pulling fully clear.", r:"§6.6"},
+{q:"To test the trailer emergency brakes during a pre-trip inspection, you should:", o:["Charge the trailer air system, check that the trailer rolls freely, then pull out the trailer air supply knob; the trailer brakes should come on","Apply the trailer hand valve at 30 mph","Set the tractor parking brake and push the trailer","Disconnect the service line"], e:"Pulling out the red trailer air supply knob should apply the trailer emergency brakes and stop the trailer from rolling.", r:"§6.7"},
+{q:"To test the trailer service brakes during a pre-trip inspection, you should:", o:["Release the parking brakes, move forward slowly, and apply the trailer hand valve to be sure the trailer brakes work","Apply the foot brake at highway speed","Pump the pedal until the spring brakes come on","Pull the trailer air supply knob at 5 mph"], e:"The hand valve tests only the trailer brakes. Then test the foot brake at low speed as well.", r:"§6.7"},
+{q:"To test the tractor protection valve, you should:", o:["Charge the trailer air system, shut off the engine, and pump the foot brake to reduce pressure; the trailer air supply knob should pop out between 20 and 45 psi","Pull the trailer air supply knob while the engine is running at high idle","Drive forward and apply the trailer hand valve","Check that the safety valve opens at 150 psi"], e:"When trailer pressure falls to 20-45 psi the tractor protection valve should close and the red knob should pop out.", r:"§6.7"},
+{q:"On a combination vehicle, air leakage with the brakes released and engine off should be less than:", o:["3 psi in one minute","2 psi in one minute","4 psi in one minute","6 psi in one minute"], e:"Combination static leakage: 3 psi per minute. Applied leakage (90 psi or more on the pedal): 4 psi per minute.", r:"§6.7"},
+{q:"With the brakes applied (90 psi or more), a combination vehicle's air loss should be less than:", o:["4 psi in one minute","3 psi in one minute","2 psi in one minute","5 psi in one minute"], e:"Combination vehicles allow one extra psi per minute over single vehicles because of the added lines and tanks.", r:"§6.7"},
+{q:"A converter dolly is used to:", o:["Couple a second or third trailer, turning a semitrailer into a full trailer","Slide the fifth wheel","Support the trailer when parked","Connect the electrical cable"], e:"Converter dollies have a fifth wheel and one or two axles to support the front of a trailer in doubles and triples.", r:"§6.2"},
+{q:"Why should you check that the trailer wheels are chocked before coupling?", o:["So the trailer cannot roll when the tractor backs under it","So the fifth wheel unlocks easily","So you can release the trailer air supply","So the tractor does not need its parking brake"], e:"Chock the wheels, or make sure trailer spring brakes are set, before backing under a trailer.", r:"§6.5"},
+{q:"In a lane change, the amount of trailer sway is greatest:", o:["At the rear trailer of a set of triples","At the tractor","At the first trailer","In a bobtail tractor"], e:"Rearward amplification grows with each added trailer, so the last trailer in a set of triples swings the most.", r:"§6.1"},
+{q:"Which of the following makes a trailer more likely to jackknife?", o:["An empty or lightly loaded trailer","A fully loaded trailer","Antilock brakes","A properly adjusted fifth wheel"], e:"A light trailer has less weight on its wheels, making them easier to lock under braking.", r:"§6.1"},
+{q:"When the trailer air supply knob is pushed in, the trailer brakes:", o:["Are released as air flows to the trailer and its tanks charge","Are applied","Are tested","Are disconnected from the tractor"], e:"Pushing the red knob in supplies air to the trailer, releasing the trailer spring brakes once pressure builds.", r:"§6.2"},
+{q:"Which is the proper way to check that the trailer's electrical connection is secure?", o:["Make sure the cord is plugged in and fastened so it cannot come loose, and check it is not rubbing on anything","Turn on the headlights and listen for a click","Pull on the cord as hard as you can","Look for sparks at the plug"], e:"Inspect the electrical cord and its plug, and make sure the air and electrical lines will not chafe or be crushed.", r:"§6.5"},
+{q:"Before coupling, you should inspect the fifth wheel for:", o:["Damaged or missing parts, proper grease, and that it is in position for coupling with jaws open and the release arm in the unlocked position","A clean shiny surface with no grease","A red flag","Correct tire pressure"], e:"The fifth wheel must be greased, undamaged, tilted down toward the rear, with jaws open ready to receive the kingpin.", r:"§6.5"},
+{q:"The kingpin is:", o:["The steel pin on the trailer that locks into the fifth wheel jaws","The lever that releases the fifth wheel","The pivot pin on a converter dolly axle","A safety chain hook"], e:"The kingpin on the trailer's upper plate is what the fifth wheel jaws lock around.", r:"§6.5"},
+{q:"If you drive a combination vehicle with the trailer brakes locked (trailer air supply pulled out), the result can be:", o:["Overheated or damaged trailer brakes and flat-spotted tires","Better control in a turn","Faster stopping","No effect"], e:"Dragging locked trailer brakes overheats them and can damage the tires. Always confirm the red knob is in before moving.", r:"§6.2"},
+{q:"The apron on a trailer is:", o:["The plate on the bottom front of the trailer that rests on the fifth wheel and holds the kingpin","The trailer's rear bumper","The cover for the landing gear crank","The mud flap bracket"], e:"The apron is the trailer's upper coupling plate; it should sit flat on the fifth wheel with no gap.", r:"§6.5"},
+{q:"When turning, you should be aware that the trailer will:", o:["Cut the corner (off-track) more than the tractor, so turn wide enough to keep the trailer wheels off curbs and vehicles","Follow exactly in the tractor's path","Swing wide on the outside of the turn","Not affect the turn"], e:"Longer trailers off-track more. Plan wide turns, but do not swing left before a right turn.", r:"§6.1"},
+{q:"A sliding fifth wheel that is not locked:", o:["Could move while driving, changing the weight distribution and handling","Improves fuel economy","Makes the ride smoother","Is required for triples"], e:"Confirm the slide lock pins are engaged during inspection.", r:"§6.5"}
+]
+};
+
+/* ==========================================================================
+   TEST DEFINITIONS (in the order DPS administers them for Class A)
+   ========================================================================== */
+const TESTS = [
+  {id:"tx", n:1, name:"Texas Commercial Rules", desc:"State rules from Section 14. DPS gives this one first.", count:20, pass:16, ref:"Handbook §14"},
+  {id:"gk", n:2, name:"General Knowledge", desc:"Sections 1-3: licensing, inspection, driving, cargo.", count:50, pass:40, ref:"Handbook §1-3"},
+  {id:"ab", n:3, name:"Air Brakes", desc:"Section 5. Skip it and your CDL gets an L restriction.", count:25, pass:20, ref:"Handbook §5"},
+  {id:"cv", n:4, name:"Combination Vehicles", desc:"Section 6: coupling, air lines, jackknife, rollover.", count:20, pass:16, ref:"Handbook §6"}
+];
+
+/* ==========================================================================
+   STATE
+   ========================================================================== */
+const LS_KEY = "txcdl-a-pretest";
+function loadStore(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch(e){ return {}; } }
+function saveStore(s){ try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch(e){} }
+
+let store = loadStore();
+let mode = store.mode === "study" ? "study" : "exam";
+let state = { screen:"home" };
+const app = document.getElementById("app");
+
+const KEYS = ["A","B","C","D"];
+function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmtTime(ms){ const s=Math.floor(ms/1000); const m=Math.floor(s/60); return m+":"+String(s%60).padStart(2,"0"); }
+
+function draw(testId){
+  const t = TESTS.find(x=>x.id===testId);
+  const pool = shuffle(BANK[testId]).slice(0, t.count);
+  return pool.map(q => {
+    const order = shuffle([0,1,2,3]);
+    return { q:q.q, e:q.e, r:q.r, opts: order.map(i=>q.o[i]), correct: order.indexOf(0), picked:null };
+  });
+}
+
+function startTest(testId, sequence){
+  state = { screen:"quiz", testId, sequence: sequence||null, items: draw(testId), i:0, revealed:false, started: Date.now() };
+  render();
+  window.scrollTo(0,0);
+}
+
+function finishTest(){
+  const t = TESTS.find(x=>x.id===state.testId);
+  const right = state.items.filter(x=>x.picked===x.correct).length;
+  const passed = right >= t.pass;
+  const elapsed = Date.now() - state.started;
+  store.results = store.results || {};
+  const prev = store.results[state.testId];
+  const rec = { right, count:t.count, passed, when: Date.now(), mode };
+  store.results[state.testId] = (!prev || right >= prev.right) ? rec : prev;
+  store.last = store.last || {}; store.last[state.testId] = rec;
+  if (state.sequence){ state.sequence.done[state.testId] = passed; }
+  saveStore(store);
+  state.screen = "result"; state.right = right; state.passed = passed; state.elapsed = elapsed; state.filter = "missed";
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ==========================================================================
+   RENDER
+   ========================================================================== */
+function strip(rightHtml){
+  return `<div class="strip">
+    <div class="brand"><div class="star" aria-hidden="true">A</div>
+      <div><div class="title">Texas Class A CDL Pretest</div><div class="sub">Unofficial DPS knowledge-test simulator</div></div></div>
+    <div class="right">${rightHtml||""}</div></div>`;
+}
+
+function renderHome(){
+  const rows = TESTS.map(t => {
+    const best = (store.results||{})[t.id];
+    const bestHtml = best
+      ? `<span class="best ${best.passed?"pass":"fail"}">${best.right}/${best.count} · ${best.passed?"PASS":"FAIL"}</span>`
+      : `<span class="best none">not taken</span>`;
+    return `<button class="row" data-start="${t.id}" aria-label="Start ${t.name}">
+      <span class="n">${t.n}</span>
+      <span><span class="name">${t.name}</span><span class="desc" style="display:block">${t.desc}</span></span>
+      <span class="numwrap" style="display:contents">
+        <span class="num">${t.count}<small>questions</small></span>
+        <span class="num">${t.pass}<small>to pass (80%)</small></span>
+      </span>
+      <span>${bestHtml}</span>
+    </button>`;
+  }).join("");
+
+  const poolTotal = Object.values(BANK).reduce((a,b)=>a+b.length,0);
+
+  app.innerHTML = strip(`<b>${poolTotal}</b> questions in bank<br>${mode==="exam"?"Exam mode":"Study mode"}`) + `
+    <div class="eyebrow">Class A · Knowledge tests · Texas Department of Public Safety format</div>
+    <h1>Four tests stand between you and the Class A permit.</h1>
+    <p class="lede">DPS gives them on a computer, one question at a time, four answer choices, no going back. This page runs the same way and draws a fresh random set from the bank each time, so you can't memorize positions.</p>
+
+    <div class="controls">
+      <div class="mode" role="group" aria-label="Mode">
+        <button data-mode="exam" aria-pressed="${mode==="exam"}">Exam mode</button>
+        <button data-mode="study" aria-pressed="${mode==="study"}">Study mode</button>
+      </div>
+      <div class="mode-note">${mode==="exam"
+        ? "Like the DPS kiosk: no feedback until the end, and you can't return to a question."
+        : "Shows the answer and the handbook reason after each question."}</div>
+    </div>
+
+    <div class="slip">
+      <div class="slip-head"><span>#</span><span>Test (in DPS order)</span><span>Questions</span><span>Pass mark</span><span>Best score</span></div>
+      ${rows}
+    </div>
+
+    <div class="actions">
+      <button class="btn" data-seq="1">Run all four in order <kbd>↵</kbd></button>
+      <span class="hint">Or pick a single test above.</span>
+    </div>
+
+    <div class="facts">
+      <div class="fact"><div class="k">Pass mark</div><div class="v">80% on every test. Miss one too many and you retest another day, with a retest fee.</div></div>
+      <div class="fact"><div class="k">Order at DPS</div><div class="v">Texas Commercial Rules first. Then General Knowledge, Air Brakes, Combination Vehicles.</div></div>
+      <div class="fact"><div class="k">After passing</div><div class="v">You get a Commercial Learner Permit. Hold it 14 days and finish ELDT before the skills test.</div></div>
+      <div class="fact"><div class="k">Source</div><div class="v">Texas Commercial Motor Vehicle Drivers Handbook (DL-7C), sections 1-3, 5, 6 and 14.</div></div>
+    </div>
+
+    <p class="fine">Not affiliated with the Texas Department of Public Safety. Questions are written from the current handbook, not copied from the DPS pool. Reference numbers under each explanation point to the handbook section to reread. Scores are saved only in this browser.</p>
+  `;
+
+  app.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => startTest(b.dataset.start)));
+  app.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { mode=b.dataset.mode; store.mode=mode; saveStore(store); render(); }));
+  app.querySelector("[data-seq]").addEventListener("click", () => startTest("tx", { order: TESTS.map(t=>t.id), done:{} }));
+}
+
+function seqHtml(){
+  if (!state.sequence) return "";
+  return `<div class="seq" aria-label="Test sequence">` + TESTS.map(t => {
+    const d = state.sequence.done[t.id];
+    const cls = t.id===state.testId ? "now" : (d===undefined ? "" : "done "+(d?"pass":"fail"));
+    return `<span class="${cls}">${t.n} ${t.name}${d===undefined?"":(d?" ✓":" ✗")}</span>`;
+  }).join("") + `</div>`;
+}
+
+function renderQuiz(){
+  const t = TESTS.find(x=>x.id===state.testId);
+  const it = state.items[state.i];
+  const pct = (state.i/state.items.length)*100;
+  const answered = it.picked!==null;
+  const show = mode==="study" && state.revealed;
+
+  const opts = it.opts.map((o,idx) => {
+    let cls = "opt";
+    if (show){ if (idx===it.correct) cls+=" correct"; else if (idx===it.picked) cls+=" wrong"; }
+    return `<button class="${cls}" role="radio" aria-checked="${it.picked===idx}" data-pick="${idx}" ${show?"disabled":""}>
+      <span class="key">${KEYS[idx]}</span><span class="txt">${esc(o)}</span></button>`;
+  }).join("");
+
+  const explain = show ? `<div class="explain"><b>${it.picked===it.correct?"Correct":"Incorrect"}</b>${esc(it.e)}<span class="ref">${esc(it.r)}</span></div>` : "";
+
+  const last = state.i === state.items.length-1;
+  let nextBtn;
+  if (mode==="study" && !state.revealed){
+    nextBtn = `<button class="btn" data-check ${answered?"":"disabled"}>Check answer <kbd>↵</kbd></button>`;
+  } else {
+    nextBtn = `<button class="btn" data-next ${answered?"":"disabled"}>${last?"Finish test":"Next question"} <kbd>↵</kbd></button>`;
+  }
+
+  app.innerHTML = strip(`Test ${t.n} of 4 · <b>${t.name}</b><br>${t.count} questions · ${t.pass} to pass`) + `
+    <div class="rail" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    ${seqHtml()}
+    <div class="qhead">
+      <div class="qnum">${state.i+1}<small>of ${state.items.length} · ${t.name}</small></div>
+      <div class="hint" id="clock">${fmtTime(Date.now()-state.started)}</div>
+    </div>
+    <p class="question">${esc(it.q)}</p>
+    <div class="opts" role="radiogroup" aria-label="Answer choices">${opts}</div>
+    ${explain}
+    <div class="actions">
+      <button class="btn quiet" data-quit>Quit test</button>
+      <div style="display:flex;gap:10px;align-items:center"><span class="hint">Keys A-D or 1-4 select</span>${nextBtn}</div>
+    </div>`;
+
+  app.querySelectorAll("[data-pick]").forEach(b => b.addEventListener("click", () => pick(+b.dataset.pick)));
+  const chk = app.querySelector("[data-check]"); if (chk) chk.addEventListener("click", check);
+  const nx = app.querySelector("[data-next]"); if (nx) nx.addEventListener("click", next);
+  app.querySelector("[data-quit]").addEventListener("click", () => { if (confirm("Quit this test? Nothing will be scored.")) { state={screen:"home"}; render(); } });
+}
+
+function pick(idx){
+  const it = state.items[state.i];
+  if (mode==="study" && state.revealed) return;
+  it.picked = idx; renderQuiz();
+}
+function check(){ if (state.items[state.i].picked===null) return; state.revealed = true; renderQuiz(); }
+function next(){
+  if (state.items[state.i].picked===null) return;
+  if (state.i === state.items.length-1){ finishTest(); return; }
+  state.i++; state.revealed=false; renderQuiz(); window.scrollTo(0,0);
+}
+
+function renderResult(){
+  const t = TESTS.find(x=>x.id===state.testId);
+  const pct = Math.round(state.right/t.count*100);
+  const passPct = Math.round(t.pass/t.count*100);
+  const missed = state.items.filter(x=>x.picked!==x.correct).length;
+  const list = state.items.filter(x => state.filter==="all" || x.picked!==x.correct);
+
+  const review = list.length ? list.map((it,k) => {
+    const ok = it.picked===it.correct;
+    return `<div class="rv ${ok?"ok":"miss"}">
+      <div class="q">${esc(it.q)}</div>
+      ${ok ? `<div class="ln ans"><b>Your answer</b>${esc(it.opts[it.correct])}</div>`
+           : `<div class="ln you"><b>Your answer</b>${esc(it.opts[it.picked])}</div><div class="ln ans"><b>Correct</b>${esc(it.opts[it.correct])}</div>`}
+      <div class="why">${esc(it.e)} <span style="font-family:var(--mono);font-size:12px">${esc(it.r)}</span></div>
+    </div>`;
+  }).join("") : `<p class="lede">No missed questions. Clean sheet.</p>`;
+
+  let seqNext = "";
+  if (state.sequence){
+    const idx = state.sequence.order.indexOf(state.testId);
+    const nextId = state.sequence.order[idx+1];
+    if (nextId){
+      const nt = TESTS.find(x=>x.id===nextId);
+      seqNext = `<button class="btn" data-seqnext="${nextId}">Next: ${nt.name} <kbd>↵</kbd></button>`;
+    } else {
+      const all = state.sequence.order.every(id => state.sequence.done[id]);
+      seqNext = `<span class="verdict ${all?"pass":"fail"}">${all?"All four passed":"Sequence complete"}</span>`;
+    }
+  }
+
+  app.innerHTML = strip(`Test ${t.n} of 4 · <b>${t.name}</b><br>${fmtTime(state.elapsed)} elapsed`) + `
+    ${seqHtml()}
+    <div class="eyebrow">${t.name} · ${mode==="exam"?"Exam mode":"Study mode"}</div>
+    <h2>${state.passed ? "You would have passed this one." : "Not yet. DPS would send you home to retest."}</h2>
+    <div class="score">
+      <div class="big">${state.right}<small>/${t.count}</small></div>
+      <div>
+        <span class="verdict ${state.passed?"pass":"fail"}">${state.passed?"Pass":"Fail"} · ${pct}%</span>
+        <div class="meter" aria-hidden="true"><i class="got" style="width:${pct}%"></i><s style="left:${passPct}%"></s></div>
+        <div class="meter-lbl"><span>0</span><span>pass line ${t.pass} (${passPct}%)</span><span>${t.count}</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn secondary" data-retake>Retake with new questions</button>
+        <button class="btn quiet" data-home>All tests</button>
+      </div>
+      ${seqNext}
+    </div>
+
+    <div class="filters">
+      <span class="eyebrow" style="margin-right:6px">Review</span>
+      <button class="chip" data-filter="missed" aria-pressed="${state.filter==="missed"}">Missed (${missed})</button>
+      <button class="chip" data-filter="all" aria-pressed="${state.filter==="all"}">All ${t.count}</button>
+    </div>
+    <div class="review">${review}</div>`;
+
+  app.querySelector("[data-retake]").addEventListener("click", () => startTest(state.testId, state.sequence));
+  app.querySelector("[data-home]").addEventListener("click", () => { state={screen:"home"}; render(); window.scrollTo(0,0); });
+  app.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => { state.filter=b.dataset.filter; renderResult(); }));
+  const sn = app.querySelector("[data-seqnext]"); if (sn) sn.addEventListener("click", () => startTest(sn.dataset.seqnext, state.sequence));
+}
+
+function render(){
+  if (state.screen==="home") renderHome();
+  else if (state.screen==="quiz") renderQuiz();
+  else renderResult();
+}
+
+/* keyboard: A-D / 1-4 to pick, Enter to advance */
+document.addEventListener("keydown", e => {
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (state.screen==="quiz"){
+    const k = e.key.toUpperCase();
+    let idx = KEYS.indexOf(k); if (idx<0 && /^[1-4]$/.test(k)) idx = +k-1;
+    if (idx>=0){ pick(idx); e.preventDefault(); return; }
+    if (e.key==="Enter"){ e.preventDefault(); if (mode==="study" && !state.revealed) check(); else next(); }
+  } else if (state.screen==="result" && e.key==="Enter"){
+    const sn = app.querySelector("[data-seqnext]"); if (sn) sn.click();
+  } else if (state.screen==="home" && e.key==="Enter"){
+    const b = app.querySelector("[data-seq]"); if (b && document.activeElement===document.body) b.click();
+  }
+});
+
+/* running clock during a test */
+setInterval(() => { if (state.screen==="quiz"){ const c=document.getElementById("clock"); if (c) c.textContent = fmtTime(Date.now()-state.started); } }, 1000);
+
+render();
+</script>
